@@ -6,6 +6,7 @@
   <title>Elevare Perinatal — 3D Ornament Generator</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.0.8/index.css" />
   <style>
     body {
@@ -51,14 +52,10 @@
         <p class="text-xs text-stone-500">Smooth vector-extruded STL generator for multi-color filament swaps</p>
       </div>
     </div>
-    <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-1 text-xs sm:text-sm">
-      <a href="index.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Lab Home</a>
-      <a href="ornament_generator.html" aria-current="page" class="px-2 py-1 rounded bg-amber-50 text-amber-900">Ornament Generator</a>
-      <a href="elevare_ornament.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Elevare Ornament</a>
-      <a href="cycleandsip.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Cycle &amp; Sip</a>
-      <a href="turdtally" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">TurdTally</a>
-    </nav>
     <div class="flex items-center gap-2">
+      <button id="btn-export-3mf" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+        <span>Bambu .3MF (PLA)</span>
+      </button>
       <button id="btn-export-stl" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
         <span>Download .STL</span>
       </button>
@@ -74,7 +71,7 @@
       <section class="space-y-3">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Personalization</h2>
         <div>
-          <label for="input-baby-name" class="block text-sm font-medium text-stone-700 mb-1">Baby's Name (Overlaid)</label>
+          <label for="input-baby-name" class="block text-sm font-medium text-stone-700 mb-1">Name</label>
           <input id="input-baby-name" type="text" value="Clara" placeholder="e.g. Clara" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/30 focus:border-amber-700" />
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -185,7 +182,7 @@
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <label for="range-woman-scale" class="text-stone-600 font-medium">Woman Scale</label>
+              <label for="range-woman-scale" class="text-stone-600 font-medium">Image Scale</label>
               <span id="val-woman-scale" class="font-mono text-stone-800">100%</span>
             </div>
             <input id="range-woman-scale" type="range" min="75" max="125" step="5" value="100" class="w-full" />
@@ -221,14 +218,14 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <label for="range-woman-x" class="text-stone-600 font-medium">Woman X</label>
+              <label for="range-woman-x" class="text-stone-600 font-medium">Image X</label>
               <span id="val-woman-x" class="font-mono text-stone-800">0.0 mm</span>
             </div>
             <input id="range-woman-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <label for="range-woman-y" class="text-stone-600 font-medium">Woman Y</label>
+              <label for="range-woman-y" class="text-stone-600 font-medium">Image Y</label>
               <span id="val-woman-y" class="font-mono text-stone-800">0.0 mm</span>
             </div>
             <input id="range-woman-y" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
@@ -252,7 +249,7 @@
         </div>
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <label for="range-ring-text-inward" class="text-stone-600 font-medium">ELEVARE Inward Offset</label>
+            <label for="range-ring-text-inward" class="text-stone-600 font-medium">Arc Text Offset</label>
             <span id="val-ring-text-inward" class="font-mono text-stone-800">0.0 mm</span>
           </div>
           <input id="range-ring-text-inward" type="range" min="-4" max="10" step="0.5" value="0" class="w-full" />
@@ -274,7 +271,7 @@
 
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <label for="range-mid-z" class="text-stone-600 font-medium">2. Woman Silhouette Step (Color 2)</label>
+            <label for="range-mid-z" class="text-stone-600 font-medium">2. Image Silhouette Step (Color 2)</label>
             <span id="val-mid-z" class="font-mono text-stone-800">+0.6 mm</span>
           </div>
           <input id="range-mid-z" type="range" min="0.2" max="1.6" step="0.2" value="0.6" class="w-full" />
@@ -282,7 +279,7 @@
 
         <div>
           <div class="flex justify-between text-xs mb-1">
-            <label for="range-top-z" class="text-stone-600 font-medium">3. ELEVARE &amp; Name Step (Color 3)</label>
+            <label for="range-top-z" class="text-stone-600 font-medium">3. Name Step (Color 3)</label>
             <span id="val-top-z" class="font-mono text-stone-800">+0.2 mm</span>
           </div>
           <input id="range-top-z" type="range" min="0.2" max="1.2" step="0.2" value="0.2" class="w-full" />
@@ -301,7 +298,7 @@
           </label>
           <label class="flex flex-col items-center p-2 border border-stone-200 rounded-lg cursor-pointer hover:bg-stone-50">
             <input id="color-mid" type="color" value="#b88b6a" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent" />
-            <span class="text-[11px] text-stone-600 mt-1">Woman</span>
+            <span class="text-[11px] text-stone-600 mt-1">Image</span>
           </label>
           <label class="flex flex-col items-center p-2 border border-stone-200 rounded-lg cursor-pointer hover:bg-stone-50">
             <input id="color-top" type="color" value="#2c4a3e" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent" />
@@ -367,7 +364,7 @@
           <canvas id="preview-2d-canvas" width="600" height="600" class="max-w-full max-h-[380px] md:max-h-[460px] w-auto h-auto drop-shadow-md"></canvas>
           <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] text-stone-600 bg-white/90 px-3 py-1 rounded-full border border-stone-200 shadow-sm">
             <span class="flex items-center gap-1.5"><span id="legend-c1" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>Ring &amp; Offset</span>
-            <span class="flex items-center gap-1.5"><span id="legend-c2" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>Woman</span>
+            <span class="flex items-center gap-1.5"><span id="legend-c2" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>Image</span>
             <span class="flex items-center gap-1.5"><span id="legend-c3" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>ELEVARE &amp; Name</span>
           </div>
         </div>
@@ -1055,6 +1052,142 @@
       };
     }
 
+    function buildSeparatePartMeshes(gridSize, customBabyName) {
+      const { worldSizeMm, baseC, womanC, topC } = buildLayerCanvases(gridSize, customBabyName);
+      const simplifyTol = gridSize > 450 ? 0.020 : 0.032;
+
+      const polys1 = extractSmoothPolygons(baseC, gridSize, worldSizeMm, 2, simplifyTol);
+      const polys2 = extractSmoothPolygons(womanC, gridSize, worldSizeMm, 2, simplifyTol);
+      const polys3 = extractSmoothPolygons(topC, gridSize, worldSizeMm, 2, simplifyTol);
+
+      const z1 = state.baseZ;
+      const z2 = state.baseZ + state.midStepZ;
+      const z3 = z2 + state.topStepZ;
+
+      const makePart = (polys, zBot, zTop) => {
+        const pos = [], nrm = [];
+        extrudePolygons(polys, zBot, zTop, null, pos, nrm, null);
+        return { positions: new Float32Array(pos), triCount: pos.length / 9 };
+      };
+
+      return [
+        makePart(polys1, 0, z1),
+        makePart(polys2, Math.max(0, z1 - 0.01), z2),
+        makePart(polys3, Math.max(0, z2 - 0.01), z3),
+      ];
+    }
+
+    function partTo3MFXml(objId, part) {
+      const pos = part.positions;
+      const vertMap = new Map();
+      const verts = [];
+      const tris = [];
+
+      for (let i = 0; i < pos.length; i += 3) {
+        const x = pos[i].toFixed(4);
+        const y = pos[i + 1].toFixed(4);
+        const z = pos[i + 2].toFixed(4);
+        const key = `${x},${y},${z}`;
+        let vIdx = vertMap.get(key);
+        if (vIdx === undefined) {
+          vIdx = verts.length;
+          vertMap.set(key, vIdx);
+          verts.push(`          <vertex x="${x}" y="${y}" z="${z}"/>`);
+        }
+        tris.push(vIdx);
+      }
+
+      const triLines = [];
+      for (let i = 0; i < tris.length; i += 3) {
+        triLines.push(`          <triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}"/>`);
+      }
+
+      return `    <object id="${objId}" type="model">
+      <mesh>
+        <vertices>
+${verts.join("\n")}
+        </vertices>
+        <triangles>
+${triLines.join("\n")}
+        </triangles>
+      </mesh>
+    </object>`;
+    }
+
+    async function buildBambu3MF(customBabyName) {
+      const parts = buildSeparatePartMeshes(620, customBabyName);
+      const totalTris = parts.reduce((acc, p) => acc + p.triCount, 0);
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+  <Default Extension="config" ContentType="text/plain"/>
+</Types>`;
+
+      const rels = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
+</Relationships>`;
+
+      const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <metadata name="Application">Elevare Perinatal Ornament Generator</metadata>
+  <resources>
+${partTo3MFXml(1, parts[0])}
+${partTo3MFXml(2, parts[1])}
+${partTo3MFXml(3, parts[2])}
+    <object id="4" type="model">
+      <components>
+        <component objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+        <component objectid="2" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+        <component objectid="3" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+      </components>
+    </object>
+  </resources>
+  <build>
+    <item objectid="4" transform="1 0 0 0 1 0 0 0 1 128 128 0"/>
+  </build>
+</model>`;
+
+      const modelSettings = `<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <object id="4">
+    <metadata key="name" value="Elevare_Ornament"/>
+    <metadata key="extruder" value="1"/>
+    <part id="1" subtype="normal_part">
+      <metadata key="name" value="1_Ring_and_Offset_PLA"/>
+      <metadata key="extruder" value="1"/>
+    </part>
+    <part id="2" subtype="normal_part">
+      <metadata key="name" value="2_Image_Silhouette_PLA"/>
+      <metadata key="extruder" value="2"/>
+    </part>
+    <part id="3" subtype="normal_part">
+      <metadata key="name" value="3_Name_and_Arc_PLA"/>
+      <metadata key="extruder" value="3"/>
+    </part>
+  </object>
+</config>`;
+
+      const projectSettings = JSON.stringify({
+        filament_type: ["PLA", "PLA", "PLA"],
+        filament_colour: [state.colorBase, state.colorMid, state.colorTop],
+        filament_settings_id: ["Generic PLA", "Generic PLA", "Generic PLA"],
+        layer_height: String(state.layerHeight),
+      }, null, 2);
+
+      const zip = new JSZip();
+      zip.file("[Content_Types].xml", contentTypes);
+      zip.file("_rels/.rels", rels);
+      zip.file("3D/3dmodel.model", modelXml);
+      zip.file("Metadata/model_settings.config", modelSettings);
+      zip.file("Metadata/project_settings.config", projectSettings);
+
+      const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+      return { blob, totalTris };
+    }
+
     // Crisp anti-aliased 2D Preview directly from the layered canvases
     function render2DPreview(baseC, womanC, topC) {
       const canvas = document.getElementById("preview-2d-canvas");
@@ -1225,8 +1358,8 @@
 
       document.getElementById("slicer-guide").innerHTML = `
         <div><strong>1. Ring &amp; Offset Base (Color 1):</strong> 0.00 &rarr; ${z1.toFixed(2)} mm</div>
-        <div><strong>2. Swap to Color 2 (Woman):</strong> At <strong>${z1.toFixed(2)} mm</strong> (Layer ${swap1Layer})</div>
-        <div><strong>3. Swap to Color 3 (ELEVARE &amp; Name):</strong> At <strong>${z2.toFixed(2)} mm</strong> (Layer ${swap2Layer})</div>
+        <div><strong>2. Swap to Color 2 (Image Silhouette):</strong> At <strong>${z1.toFixed(2)} mm</strong> (Layer ${swap1Layer})</div>
+        <div><strong>3. Swap to Color 3 (Name &amp; Arc):</strong> At <strong>${z2.toFixed(2)} mm</strong> (Layer ${swap2Layer})</div>
         <div class="text-stone-500 pt-0.5">Total thickness: <strong>${z3.toFixed(2)} mm</strong></div>
       `;
     }
@@ -1296,16 +1429,105 @@
     document.getElementById("view-2d").addEventListener("click", () => setViewMode("2d"));
     document.getElementById("view-3d").addEventListener("click", () => setViewMode("3d"));
 
+    const enhancedSliderResetters = [];
+
     function bindInput(id, key, transform, displayId, fmt) {
       const el = document.getElementById(id);
-      const handler = () => {
-        state[key] = transform ? transform(el.value) : el.value;
-        if (displayId && fmt) document.getElementById(displayId).textContent = fmt(state[key]);
+      const isRange = el.type === "range";
+
+      if (!isRange) {
+        const handler = () => {
+          state[key] = transform ? transform(el.value) : el.value;
+          if (displayId && fmt) document.getElementById(displayId).textContent = fmt(state[key]);
+          scheduleRebuild();
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+        return;
+      }
+
+      const min = parseFloat(el.min);
+      const max = parseFloat(el.max);
+      const step = parseFloat(el.step) || 1;
+      const decimals = (String(el.step).split(".")[1] || "").length;
+      const spanEl = displayId ? document.getElementById(displayId) : null;
+      let unitSuffix = "";
+      if (spanEl) {
+        const txt = spanEl.textContent;
+        if (txt.includes("mm")) unitSuffix = "mm";
+        else if (txt.includes("%")) unitSuffix = "%";
+      }
+
+      const numInput = document.createElement("input");
+      numInput.type = "number";
+      numInput.min = el.min;
+      numInput.max = el.max;
+      numInput.step = el.step;
+      numInput.value = parseFloat(el.value).toFixed(decimals);
+      numInput.className = "w-14 px-1 py-0.5 text-right font-mono text-[11px] text-stone-800 border border-stone-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-amber-700";
+
+      if (spanEl) {
+        const wrap = document.createElement("span");
+        wrap.className = "inline-flex items-center gap-1";
+        spanEl.parentNode.replaceChild(wrap, spanEl);
+        wrap.appendChild(numInput);
+        if (unitSuffix) {
+          const u = document.createElement("span");
+          u.className = "text-[11px] text-stone-500 font-mono";
+          u.textContent = unitSuffix;
+          wrap.appendChild(u);
+        }
+      }
+
+      const row = document.createElement("div");
+      row.className = "flex items-center gap-1.5";
+      const btnDec = document.createElement("button");
+      btnDec.type = "button";
+      btnDec.textContent = "◀";
+      btnDec.title = "Decrease";
+      btnDec.className = "w-6 h-6 shrink-0 flex items-center justify-center rounded border border-stone-300 bg-stone-50 hover:bg-stone-200 text-stone-700 text-[10px] cursor-pointer select-none";
+
+      const btnInc = document.createElement("button");
+      btnInc.type = "button";
+      btnInc.textContent = "▶";
+      btnInc.title = "Increase";
+      btnInc.className = "w-6 h-6 shrink-0 flex items-center justify-center rounded border border-stone-300 bg-stone-50 hover:bg-stone-200 text-stone-700 text-[10px] cursor-pointer select-none";
+
+      el.parentNode.insertBefore(row, el);
+      row.appendChild(btnDec);
+      row.appendChild(el);
+      row.appendChild(btnInc);
+      el.classList.add("flex-1", "min-w-0");
+
+      const applyVal = (rawVal, updateNum = true) => {
+        let v = parseFloat(rawVal);
+        if (Number.isNaN(v)) return;
+        v = Math.max(min, Math.min(max, v));
+        v = Math.round(v / step) * step;
+        v = Number(v.toFixed(decimals));
+        el.value = v;
+        if (updateNum) numInput.value = v.toFixed(decimals);
+        state[key] = transform ? transform(v) : v;
         if (key === "diameterMm") document.getElementById("dim-inches").textContent = `${(state.diameterMm / 25.4).toFixed(2)} in`;
         scheduleRebuild();
       };
-      el.addEventListener("input", handler);
-      el.addEventListener("change", handler);
+
+      el.addEventListener("input", () => applyVal(el.value, true));
+      numInput.addEventListener("change", () => applyVal(numInput.value, true));
+      numInput.addEventListener("input", () => {
+        const v = parseFloat(numInput.value);
+        if (!Number.isNaN(v) && v >= min && v <= max) {
+          el.value = v;
+          state[key] = transform ? transform(v) : v;
+          if (key === "diameterMm") document.getElementById("dim-inches").textContent = `${(state.diameterMm / 25.4).toFixed(2)} in`;
+          scheduleRebuild();
+        }
+      });
+
+      btnDec.addEventListener("click", () => applyVal(parseFloat(el.value) - step, true));
+      btnInc.addEventListener("click", () => applyVal(parseFloat(el.value) + step, true));
+
+      enhancedSliderResetters.push({ id, sync: (val) => { el.value = val; numInput.value = Number(val).toFixed(decimals); } });
     }
 
     bindInput("input-baby-name", "babyName");
@@ -1378,19 +1600,17 @@
       state.imgInvert = e.target.checked;
       processActiveImage();
     });
-    document.getElementById("range-img-threshold").addEventListener("input", (e) => {
-      state.imgThreshold = parseInt(e.target.value, 10);
-      document.getElementById("val-img-threshold").textContent = state.imgThreshold;
-      processActiveImage();
-    });
+    bindInput("range-img-threshold", "imgThreshold", (v) => {
+      const n = parseInt(v, 10);
+      setTimeout(processActiveImage, 0);
+      return n;
+    }, "val-img-threshold", (v) => `${v}`);
 
     document.getElementById("btn-reset-pos").addEventListener("click", () => {
       state.womanX = 0; state.womanY = 0; state.nameX = 0; state.nameY = 0; state.ringTextInward = 0;
-      ["range-woman-x", "range-woman-y", "range-name-x", "range-name-y", "range-ring-text-inward"].forEach((id) => {
-        document.getElementById(id).value = "0";
-      });
-      ["val-woman-x", "val-woman-y", "val-name-x", "val-name-y", "val-ring-text-inward"].forEach((id) => {
-        document.getElementById(id).textContent = "0.0 mm";
+      const posIds = ["range-woman-x", "range-woman-y", "range-name-x", "range-name-y", "range-ring-text-inward"];
+      enhancedSliderResetters.forEach((r) => {
+        if (posIds.includes(r.id)) r.sync(0);
       });
       scheduleRebuild();
     });
@@ -1415,6 +1635,20 @@
     document.getElementById("cam-side").addEventListener("click", () => {
       orbit.theta = 0; orbit.phi = 1.46; orbit.radius = 160; orbit.target.set(0, 0, 1);
       updateCamera(); setCamBtnActive("cam-side");
+    });
+
+    document.getElementById("btn-export-3mf").addEventListener("click", async () => {
+      showToast("Building Bambu Studio .3MF (3 PLA parts)...");
+      setTimeout(async () => {
+        try {
+          const { blob, totalTris } = await buildBambu3MF();
+          const slug = (state.babyName || "ornament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          downloadBlob(blob, `elevare-ornament-${slug}-bambu.3mf`);
+          showToast(`Downloaded elevare-ornament-${slug}-bambu.3mf (${totalTris.toLocaleString()} tris)`);
+        } catch (err) {
+          showToast("3MF export failed: " + err.message);
+        }
+      }, 30);
     });
 
     document.getElementById("btn-export-stl").addEventListener("click", () => {
