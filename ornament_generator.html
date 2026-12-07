@@ -234,17 +234,33 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <label for="range-name-x" class="text-stone-600 font-medium">Name/Year X</label>
+              <label for="range-name-x" class="text-stone-600 font-medium">Name X</label>
               <span id="val-name-x" class="font-mono text-stone-800">0.0 mm</span>
             </div>
             <input id="range-name-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <label for="range-name-y" class="text-stone-600 font-medium">Name/Year Y</label>
+              <label for="range-name-y" class="text-stone-600 font-medium">Name Y</label>
               <span id="val-name-y" class="font-mono text-stone-800">0.0 mm</span>
             </div>
             <input id="range-name-y" type="range" min="-20" max="20" step="0.5" value="0" class="w-full" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-year-x" class="text-stone-600 font-medium">Year X</label>
+              <span id="val-year-x" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-year-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-year-y" class="text-stone-600 font-medium">Year Y</label>
+              <span id="val-year-y" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-year-y" type="range" min="-20" max="20" step="0.5" value="0" class="w-full" />
           </div>
         </div>
         <div>
@@ -324,11 +340,19 @@
 
       <!-- Batch Export -->
       <section class="space-y-2 pb-2">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Batch Client Export</h2>
-        <p class="text-xs text-stone-500">Enter comma-separated names to download one STL per name:</p>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Batch Export</h2>
+        <p class="text-xs text-stone-500">Enter comma-separated names:</p>
         <textarea id="input-batch-names" rows="2" placeholder="Name 1, Name 2, Name 3" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"></textarea>
-        <button id="btn-batch-export" class="w-full py-2 bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium rounded-lg transition cursor-pointer">
-          Generate &amp; Download Batch STLs
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-batch-export" class="py-2 bg-stone-800 hover:bg-stone-900 text-white text-xs font-medium rounded-lg transition cursor-pointer">
+            Batch .STLs
+          </button>
+          <button id="btn-batch-3mf" class="py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium rounded-lg transition cursor-pointer">
+            Batch .3MFs
+          </button>
+        </div>
+        <button id="btn-combined-3mf" class="w-full py-2 bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium rounded-lg transition cursor-pointer">
+          All Names in One .3MF (Build Plate)
         </button>
       </section>
     </aside>
@@ -407,6 +431,8 @@
       womanY: 0,
       nameX: 0,
       nameY: 0,
+      yearX: 0,
+      yearY: 0,
       ringTextInward: 0,
       colorBase: "#f5f0e8",
       colorMid: "#b88b6a",
@@ -672,7 +698,8 @@
       const maxNameW = rPx * 1.45;
       const nameX = cx + state.nameX * pxPerMm;
       const nameY = cy + rPx * 0.34 + state.nameY * pxPerMm;
-      const yearY = cy + rPx * 0.64 + state.nameY * pxPerMm;
+      const yearX = cx + state.yearX * pxPerMm;
+      const yearY = cy + rPx * 0.64 + state.yearY * pxPerMm;
 
       if (nameStr) {
         const nSize = Math.round(rPx * 0.38 * tScale);
@@ -682,7 +709,7 @@
       if (subStr) {
         const sSize = Math.round(rPx * 0.15 * tScale);
         oCtx.font = `700 ${sSize}px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
-        oCtx.fillText(subStr, nameX, yearY, maxNameW * 0.6);
+        oCtx.fillText(subStr, yearX, yearY, maxNameW * 0.6);
       }
       tCtx.drawImage(overlayC, 0, 0);
 
@@ -1099,7 +1126,7 @@
       ];
     }
 
-    function partTo3MFXml(objId, part) {
+    function partTo3MFXml(objId, part, matPindex) {
       const pos = part.positions;
       const vertMap = new Map();
       const verts = [];
@@ -1124,7 +1151,7 @@
         triLines.push(`          <triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}"/>`);
       }
 
-      return `    <object id="${objId}" type="model">
+      return `    <object id="${objId}" type="model" pid="100" pindex="${matPindex}">
       <mesh>
         <vertices>
 ${verts.join("\n")}
@@ -1136,9 +1163,64 @@ ${triLines.join("\n")}
     </object>`;
     }
 
-    async function buildBambu3MF(customBabyName) {
-      const parts = buildSeparatePartMeshes(620, customBabyName);
-      const totalTris = parts.reduce((acc, p) => acc + p.triCount, 0);
+    async function buildBambu3MF(namesList) {
+      const names = (namesList && namesList.length) ? namesList : [state.babyName];
+      const gridRes = names.length > 1 ? 520 : 620;
+      let totalTris = 0;
+
+      const resourceBlocks = [];
+      const buildItems = [];
+      const modelSettingsObjects = [];
+
+      const step = state.diameterMm + 8;
+      const cols = names.length === 1 ? 1 : Math.ceil(Math.sqrt(names.length));
+      const rows = Math.ceil(names.length / cols);
+
+      for (let k = 0; k < names.length; k++) {
+        const nm = names[k];
+        const safeName = (nm || "Ornament").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        const parts = buildSeparatePartMeshes(gridRes, nm);
+        totalTris += parts.reduce((acc, p) => acc + p.triCount, 0);
+
+        const id1 = k * 4 + 1;
+        const id2 = k * 4 + 2;
+        const id3 = k * 4 + 3;
+        const asmId = k * 4 + 4;
+
+        resourceBlocks.push(partTo3MFXml(id1, parts[0], 0));
+        resourceBlocks.push(partTo3MFXml(id2, parts[1], 1));
+        resourceBlocks.push(partTo3MFXml(id3, parts[2], 2));
+        resourceBlocks.push(`    <object id="${asmId}" type="model">
+      <components>
+        <component objectid="${id1}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+        <component objectid="${id2}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+        <component objectid="${id3}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
+      </components>
+    </object>`);
+
+        const col = k % cols;
+        const row = Math.floor(k / cols);
+        const tx = names.length === 1 ? 128 : 128 + (col - (cols - 1) / 2) * step;
+        const ty = names.length === 1 ? 128 : 128 + ((rows - 1) / 2 - row) * step;
+        buildItems.push(`    <item objectid="${asmId}" transform="1 0 0 0 1 0 0 0 1 ${tx.toFixed(2)} ${ty.toFixed(2)} 0"/>`);
+
+        modelSettingsObjects.push(`  <object id="${asmId}">
+    <metadata key="name" value="Ornament_${safeName}"/>
+    <metadata key="extruder" value="1"/>
+    <part id="${id1}" subtype="normal_part">
+      <metadata key="name" value="1_Ring_and_Offset_PLA"/>
+      <metadata key="extruder" value="1"/>
+    </part>
+    <part id="${id2}" subtype="normal_part">
+      <metadata key="name" value="2_Image_Silhouette_PLA"/>
+      <metadata key="extruder" value="2"/>
+    </part>
+    <part id="${id3}" subtype="normal_part">
+      <metadata key="name" value="3_Name_and_Arc_PLA"/>
+      <metadata key="extruder" value="3"/>
+    </part>
+  </object>`);
+      }
 
       const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -1156,40 +1238,21 @@ ${triLines.join("\n")}
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
   <metadata name="Application">Ornament Generator</metadata>
   <resources>
-${partTo3MFXml(1, parts[0])}
-${partTo3MFXml(2, parts[1])}
-${partTo3MFXml(3, parts[2])}
-    <object id="4" type="model">
-      <components>
-        <component objectid="1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
-        <component objectid="2" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
-        <component objectid="3" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>
-      </components>
-    </object>
+    <basematerials id="100">
+      <base name="Ring_and_Offset_PLA" displaycolor="${state.colorBase.toUpperCase()}FF"/>
+      <base name="Image_Silhouette_PLA" displaycolor="${state.colorMid.toUpperCase()}FF"/>
+      <base name="Name_and_Arc_PLA" displaycolor="${state.colorTop.toUpperCase()}FF"/>
+    </basematerials>
+${resourceBlocks.join("\n")}
   </resources>
   <build>
-    <item objectid="4" transform="1 0 0 0 1 0 0 0 1 128 128 0"/>
+${buildItems.join("\n")}
   </build>
 </model>`;
 
       const modelSettings = `<?xml version="1.0" encoding="UTF-8"?>
 <config>
-  <object id="4">
-    <metadata key="name" value="Custom_Ornament"/>
-    <metadata key="extruder" value="1"/>
-    <part id="1" subtype="normal_part">
-      <metadata key="name" value="1_Ring_and_Offset_PLA"/>
-      <metadata key="extruder" value="1"/>
-    </part>
-    <part id="2" subtype="normal_part">
-      <metadata key="name" value="2_Image_Silhouette_PLA"/>
-      <metadata key="extruder" value="2"/>
-    </part>
-    <part id="3" subtype="normal_part">
-      <metadata key="name" value="3_Name_and_Arc_PLA"/>
-      <metadata key="extruder" value="3"/>
-    </part>
-  </object>
+${modelSettingsObjects.join("\n")}
 </config>`;
 
       const projectSettings = JSON.stringify({
@@ -1571,6 +1634,8 @@ ${partTo3MFXml(3, parts[2])}
     bindInput("range-woman-y", "womanY", parseFloat, "val-woman-y", (v) => `${v.toFixed(1)} mm`);
     bindInput("range-name-x", "nameX", parseFloat, "val-name-x", (v) => `${v.toFixed(1)} mm`);
     bindInput("range-name-y", "nameY", parseFloat, "val-name-y", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-year-x", "yearX", parseFloat, "val-year-x", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-year-y", "yearY", parseFloat, "val-year-y", (v) => `${v.toFixed(1)} mm`);
     bindInput("range-ring-text-inward", "ringTextInward", parseFloat, "val-ring-text-inward", (v) => `${v.toFixed(1)} mm`);
     bindInput("color-base", "colorBase");
     bindInput("color-mid", "colorMid");
@@ -1625,8 +1690,8 @@ ${partTo3MFXml(3, parts[2])}
     }, "val-img-threshold", (v) => `${v}`);
 
     document.getElementById("btn-reset-pos").addEventListener("click", () => {
-      state.womanX = 0; state.womanY = 0; state.nameX = 0; state.nameY = 0; state.ringTextInward = 0;
-      const posIds = ["range-woman-x", "range-woman-y", "range-name-x", "range-name-y", "range-ring-text-inward"];
+      state.womanX = 0; state.womanY = 0; state.nameX = 0; state.nameY = 0; state.yearX = 0; state.yearY = 0; state.ringTextInward = 0;
+      const posIds = ["range-woman-x", "range-woman-y", "range-name-x", "range-name-y", "range-year-x", "range-year-y", "range-ring-text-inward"];
       enhancedSliderResetters.forEach((r) => {
         if (posIds.includes(r.id)) r.sync(0);
       });
@@ -1677,6 +1742,49 @@ ${partTo3MFXml(3, parts[2])}
         const slug = (state.babyName || "ornament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
         downloadBlob(blob, `ornament-${slug}.stl`);
         showToast(`Downloaded ornament-${slug}.stl (${meshData.triCount.toLocaleString()} tris)`);
+      }, 30);
+    });
+
+    document.getElementById("btn-batch-3mf").addEventListener("click", () => {
+      const raw = document.getElementById("input-batch-names").value;
+      const names = raw.split(",").map((x) => x.trim()).filter(Boolean);
+      if (names.length === 0) {
+        showToast("Enter at least one name separated by commas.");
+        return;
+      }
+      let idx = 0;
+      async function next3mf() {
+        if (idx >= names.length) {
+          showToast(`Finished exporting ${names.length} .3MF files!`);
+          return;
+        }
+        const name = names[idx];
+        showToast(`Exporting .3MF ${idx + 1}/${names.length}: ${name}...`, 4000);
+        const { blob } = await buildBambu3MF([name]);
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        downloadBlob(blob, `ornament-${slug}-bambu.3mf`);
+        idx++;
+        setTimeout(next3mf, 400);
+      }
+      next3mf();
+    });
+
+    document.getElementById("btn-combined-3mf").addEventListener("click", () => {
+      const raw = document.getElementById("input-batch-names").value;
+      const names = raw.split(",").map((x) => x.trim()).filter(Boolean);
+      if (names.length === 0) {
+        showToast("Enter at least one name separated by commas.");
+        return;
+      }
+      showToast(`Building combined .3MF plate (${names.length} ornaments)...`, 5000);
+      setTimeout(async () => {
+        try {
+          const { blob, totalTris } = await buildBambu3MF(names);
+          downloadBlob(blob, `ornaments-batch-${names.length}-bambu.3mf`);
+          showToast(`Downloaded ornaments-batch-${names.length}-bambu.3mf (${totalTris.toLocaleString()} tris)`);
+        } catch (err) {
+          showToast("Combined 3MF export failed: " + err.message);
+        }
       }, 30);
     });
 
