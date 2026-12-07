@@ -72,6 +72,13 @@
         </div>
       </div>
 
+      <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-300">
+        <a href="index.html" class="hover:text-amber-300">Lab Home</a>
+        <a href="ornament_generator.html" class="hover:text-amber-300">Ornament Generator</a>
+        <a href="cycleandsip.html" class="hover:text-amber-300">Cycle &amp; Sip</a>
+        <a href="turdtally" aria-current="page" class="text-amber-300">TurdTally</a>
+      </nav>
+
       <!-- Quick Toggle Action Button -->
       <div class="flex items-center gap-2">
         <button id="hudActionBtn" onclick="toggleMissionPrimary()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-display font-bold text-sm px-4 py-1.5 rounded-xl transition-all shadow-md">

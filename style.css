@@ -22,6 +22,28 @@ body {
 
 .container { max-width: 800px; width: 100%; }
 
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.site-nav a {
+    border: 1px solid rgba(0, 255, 65, 0.45);
+    color: var(--trace-green);
+    padding: 0.55rem 0.8rem;
+    text-decoration: none;
+    font-size: 0.8rem;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    background: var(--trace-green);
+    color: #000;
+}
+
 .module, .chamber {
     padding: 4rem 2rem;
     margin-bottom: 6rem;
