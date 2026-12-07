@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elevare Perinatal — 3D Ornament Generator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.0.8/index.css" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8f6f3;
+      color: #292524;
+    }
+    .canvas-bg {
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #ede8e0 100%);
+    }
+    .checker-bg {
+      background-color: #f4f1ec;
+      background-image:
+        linear-gradient(45deg, #e7e2da 25%, transparent 25%),
+        linear-gradient(-45deg, #e7e2da 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7e2da 75%),
+        linear-gradient(-45deg, transparent 75%, #e7e2da 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    input[type="range"] {
+      accent-color: #9a6b4c;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d6cfc7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-stone-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-amber-900/10 border border-amber-800/20 flex items-center justify-center text-amber-900 font-semibold text-sm">
+        EP
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-semibold text-stone-900 leading-tight">Elevare Perinatal — 3D Ornament Generator</h1>
+        <p class="text-xs text-stone-500">Smooth vector-extruded STL generator for multi-color filament swaps</p>
+      </div>
+    </div>
+      <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-1 text-xs sm:text-sm">
+        <a href="index.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Lab Home</a>
+        <a href="ornament_generator.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Ornament Generator</a>
+        <a href="elevare_ornament.html" aria-current="page" class="px-2 py-1 rounded bg-amber-50 text-amber-900">Elevare Ornament</a>
+        <a href="cycleandsip.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Cycle &amp; Sip</a>
+        <a href="turdtally" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">TurdTally</a>
+      </nav>
+    <div class="flex items-center gap-2">
+      <button id="btn-export-stl" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
+        <span>Download .STL</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden">
+    <!-- Left Controls Panel -->
+    <aside class="lg:col-span-4 xl:col-span-4 bg-white border-r border-stone-200 overflow-y-auto p-4 sm:p-5 space-y-5 max-h-[calc(100vh-61px)]">
+      
+      <!-- Personalization Section -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Personalization</h2>
+        <div>
+          <label for="input-baby-name" class="block text-sm font-medium text-stone-700 mb-1">Baby's Name (Overlaid)</label>
+          <input id="input-baby-name" type="text" value="Clara" placeholder="e.g. Clara" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/30 focus:border-amber-700" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="input-brand" class="block text-xs font-medium text-stone-600 mb-1">Top Ring Text</label>
+            <input id="input-brand" type="text" value="ELEVARE" class="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/30 focus:border-amber-700" />
+          </div>
+          <div>
+            <label for="input-subtitle" class="block text-xs font-medium text-stone-600 mb-1">Year (Overlaid)</label>
+            <input id="input-subtitle" type="text" value="2026" placeholder="e.g. 2026" class="w-full px-3 py-1.5 border border-stone-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-700/30 focus:border-amber-700" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="select-backing" class="block text-xs font-medium text-stone-600 mb-1">Ornament Style</label>
+            <select id="select-backing" class="w-full px-2.5 py-1.5 border border-stone-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700/30">
+              <option value="open">Open Cutout + Offset</option>
+              <option value="solid">Solid Base Disc</option>
+            </select>
+          </div>
+          <div>
+            <label for="select-font" class="block text-xs font-medium text-stone-600 mb-1">Name Style</label>
+            <select id="select-font" class="w-full px-2.5 py-1.5 border border-stone-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-700/30">
+              <option value="script">Script (Cursive)</option>
+              <option value="serif">Classic Serif</option>
+              <option value="sans">Modern Sans</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Dimensions & Offset -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Dimensions &amp; Sizing</h2>
+          <span id="dim-inches" class="text-xs font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded">3.50 in</span>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="range-diameter" class="text-stone-600 font-medium">Ornament Diameter</label>
+            <span id="val-diameter" class="font-mono text-stone-800">88.9 mm</span>
+          </div>
+          <input id="range-diameter" type="range" min="70" max="110" step="0.1" value="88.9" class="w-full" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-ring" class="text-stone-600 font-medium">Outer Ring</label>
+              <span id="val-ring" class="font-mono text-stone-800">4.6 mm</span>
+            </div>
+            <input id="range-ring" type="range" min="2.4" max="10.0" step="0.2" value="4.6" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-offset" class="text-stone-600 font-medium">Offset Backing</label>
+              <span id="val-offset" class="font-mono text-stone-800">2.6 mm</span>
+            </div>
+            <input id="range-offset" type="range" min="1.2" max="5.0" step="0.2" value="2.6" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-hole" class="text-stone-600 font-medium">Hook Hole</label>
+              <span id="val-hole" class="font-mono text-stone-800">3.5 mm</span>
+            </div>
+            <input id="range-hole" type="range" min="2.0" max="6.0" step="0.5" value="3.5" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-woman-scale" class="text-stone-600 font-medium">Woman Scale</label>
+              <span id="val-woman-scale" class="font-mono text-stone-800">100%</span>
+            </div>
+            <input id="range-woman-scale" type="range" min="75" max="125" step="5" value="100" class="w-full" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-text-scale" class="text-stone-600 font-medium">Name Scale</label>
+              <span id="val-text-scale" class="font-mono text-stone-800">100%</span>
+            </div>
+            <input id="range-text-scale" type="range" min="70" max="135" step="5" value="100" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-ring-text-scale" class="text-stone-600 font-medium">Ring Text Scale</label>
+              <span id="val-ring-text-scale" class="font-mono text-stone-800">100%</span>
+            </div>
+            <input id="range-ring-text-scale" type="range" min="70" max="130" step="5" value="100" class="w-full" />
+          </div>
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Manual Feature Positioning -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Manual Positioning</h2>
+          <button id="btn-reset-pos" class="text-[11px] font-medium text-amber-800 hover:underline cursor-pointer">Reset</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-woman-x" class="text-stone-600 font-medium">Woman X</label>
+              <span id="val-woman-x" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-woman-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-woman-y" class="text-stone-600 font-medium">Woman Y</label>
+              <span id="val-woman-y" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-woman-y" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-name-x" class="text-stone-600 font-medium">Name/Year X</label>
+              <span id="val-name-x" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-name-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="range-name-y" class="text-stone-600 font-medium">Name/Year Y</label>
+              <span id="val-name-y" class="font-mono text-stone-800">0.0 mm</span>
+            </div>
+            <input id="range-name-y" type="range" min="-20" max="20" step="0.5" value="0" class="w-full" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="range-ring-text-inward" class="text-stone-600 font-medium">ELEVARE Inward Offset</label>
+            <span id="val-ring-text-inward" class="font-mono text-stone-800">0.0 mm</span>
+          </div>
+          <input id="range-ring-text-inward" type="range" min="-4" max="10" step="0.5" value="0" class="w-full" />
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Layer Heights -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Layer Heights (Color Swaps)</h2>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="range-base-z" class="text-stone-600 font-medium">1. Ring &amp; Offset Base (Color 1)</label>
+            <span id="val-base-z" class="font-mono text-stone-800">1.2 mm</span>
+          </div>
+          <input id="range-base-z" type="range" min="0.8" max="2.4" step="0.2" value="1.2" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="range-mid-z" class="text-stone-600 font-medium">2. Woman Silhouette Step (Color 2)</label>
+            <span id="val-mid-z" class="font-mono text-stone-800">+0.6 mm</span>
+          </div>
+          <input id="range-mid-z" type="range" min="0.2" max="1.6" step="0.2" value="0.6" class="w-full" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="range-top-z" class="text-stone-600 font-medium">3. ELEVARE &amp; Name Step (Color 3)</label>
+            <span id="val-top-z" class="font-mono text-stone-800">+0.2 mm</span>
+          </div>
+          <input id="range-top-z" type="range" min="0.2" max="1.2" step="0.2" value="0.2" class="w-full" />
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Preview Filament Colors -->
+      <section class="space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Preview Filament Colors</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="flex flex-col items-center p-2 border border-stone-200 rounded-lg cursor-pointer hover:bg-stone-50">
+            <input id="color-base" type="color" value="#f5f0e8" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent" />
+            <span class="text-[11px] text-stone-600 mt-1">Ring/Offset</span>
+          </label>
+          <label class="flex flex-col items-center p-2 border border-stone-200 rounded-lg cursor-pointer hover:bg-stone-50">
+            <input id="color-mid" type="color" value="#b88b6a" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent" />
+            <span class="text-[11px] text-stone-600 mt-1">Woman</span>
+          </label>
+          <label class="flex flex-col items-center p-2 border border-stone-200 rounded-lg cursor-pointer hover:bg-stone-50">
+            <input id="color-top" type="color" value="#2c4a3e" class="w-8 h-8 rounded border-0 cursor-pointer bg-transparent" />
+            <span class="text-[11px] text-stone-600 mt-1">Text/Name</span>
+          </label>
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Slicer Pause Guide -->
+      <section class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold text-stone-800">Slicer Color-Swap Guide</h3>
+          <select id="select-layer-height" class="text-xs border border-stone-300 rounded px-1.5 py-0.5 bg-white">
+            <option value="0.20">0.20mm layers</option>
+            <option value="0.16">0.16mm layers</option>
+            <option value="0.12">0.12mm layers</option>
+          </select>
+        </div>
+        <div id="slicer-guide" class="text-xs text-stone-600 space-y-1 leading-relaxed"></div>
+      </section>
+
+      <!-- Batch Export -->
+      <section class="space-y-2 pb-2">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Batch Client Export</h2>
+        <p class="text-xs text-stone-500">Enter comma-separated baby names to download one STL per baby:</p>
+        <textarea id="input-batch-names" rows="2" placeholder="Clara, Oliver, Maya, Leo" class="w-full px-3 py-2 border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"></textarea>
+        <button id="btn-batch-export" class="w-full py-2 bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium rounded-lg transition cursor-pointer">
+          Generate &amp; Download Batch STLs
+        </button>
+      </section>
+    </aside>
+
+    <!-- Right Preview Workspace -->
+    <section class="lg:col-span-8 xl:col-span-8 relative canvas-bg flex flex-col min-h-[480px] lg:min-h-[calc(100vh-61px)]">
+      <!-- Top View Bar -->
+      <div class="p-3 flex flex-wrap items-center justify-between gap-2 bg-white/75 backdrop-blur border-b border-stone-200/80 z-10">
+        <div class="flex items-center gap-1.5 bg-white border border-stone-200 rounded-lg p-1 shadow-sm">
+          <button id="view-split" class="px-2.5 py-1 text-xs font-medium rounded bg-stone-900 text-white cursor-pointer">Split (2D + 3D)</button>
+          <button id="view-2d" class="px-2.5 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer">2D Design</button>
+          <button id="view-3d" class="px-2.5 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer">3D Orbit</button>
+        </div>
+
+        <div id="cam-controls" class="flex items-center gap-1 bg-white border border-stone-200 rounded-lg p-1 shadow-sm">
+          <button id="cam-angle" class="px-2 py-1 text-xs font-medium rounded bg-amber-800 text-white cursor-pointer">3D Angle</button>
+          <button id="cam-top" class="px-2 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer">Top</button>
+          <button id="cam-side" class="px-2 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer">Layers</button>
+        </div>
+
+        <div class="bg-white border border-stone-200 rounded-lg px-3 py-1.5 text-xs text-stone-600 shadow-sm">
+          <span id="mesh-stats">Building smooth vector mesh...</span>
+        </div>
+      </div>
+
+      <!-- Preview Panes Container -->
+      <div id="preview-grid" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden relative">
+        <!-- 2D Crisp Vector Preview Window -->
+        <div id="pane-2d" class="flex flex-col items-center justify-center p-4 border-b md:border-b-0 md:border-r border-stone-200/80 checker-bg relative min-h-[300px]">
+          <div class="absolute top-2.5 left-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-md border border-stone-200 text-[11px] font-medium text-stone-700 shadow-sm">
+            2D Vector Preview (Checkerboard = Open Cutout)
+          </div>
+          <canvas id="preview-2d-canvas" width="600" height="600" class="max-w-full max-h-[380px] md:max-h-[460px] w-auto h-auto drop-shadow-md"></canvas>
+          <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] text-stone-600 bg-white/90 px-3 py-1 rounded-full border border-stone-200 shadow-sm">
+            <span class="flex items-center gap-1.5"><span id="legend-c1" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>Ring &amp; Offset</span>
+            <span class="flex items-center gap-1.5"><span id="legend-c2" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>Woman</span>
+            <span class="flex items-center gap-1.5"><span id="legend-c3" class="w-2.5 h-2.5 rounded-full border border-stone-300 inline-block"></span>ELEVARE &amp; Name</span>
+          </div>
+        </div>
+
+        <!-- 3D Interactive Orbit Window -->
+        <div id="pane-3d" class="relative flex flex-col min-h-[300px]">
+          <div class="absolute top-2.5 left-3 z-10 bg-white/90 backdrop-blur px-2.5 py-1 rounded-md border border-stone-200 text-[11px] font-medium text-stone-700 shadow-sm pointer-events-none">
+            3D Vector Extrusion Preview (Drag to Rotate)
+          </div>
+          <div id="three-container" class="flex-1 w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute bottom-2.5 left-3 bg-white/85 backdrop-blur border border-stone-200 rounded-lg px-2.5 py-1 text-[11px] text-stone-500 shadow-sm pointer-events-none">
+            Drag to orbit &bull; Scroll to zoom &bull; Right-drag to pan
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast-box" class="hidden fixed bottom-4 right-4 z-50 bg-stone-900 text-white text-xs px-3.5 py-2 rounded-lg shadow-lg transition"></div>
+    </section>
+  </main>
+
+  <script>
+    const WOMAN_IMG_SRC = "data:image/png;base64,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";
+
+    const state = {
+      babyName: "Clara",
+      brandText: "ELEVARE",
+      subtitle: "2026",
+      backingMode: "open",
+      fontStyle: "script",
+      diameterMm: 88.9,
+      ringWidthMm: 4.6,
+      offsetMm: 2.6,
+      holeDiamMm: 3.5,
+      baseZ: 1.2,
+      midStepZ: 0.6,
+      topStepZ: 0.2,
+      womanScale: 100,
+      textScale: 100,
+      ringTextScale: 100,
+      womanX: 0,
+      womanY: 0,
+      nameX: 0,
+      nameY: 0,
+      ringTextInward: 0,
+      colorBase: "#f5f0e8",
+      colorMid: "#b88b6a",
+      colorTop: "#2c4a3e",
+      layerHeight: 0.20,
+      viewMode: "split",
+    };
+
+    let womanMaskCanvas = null;
+    let womanImgLoaded = false;
+
+    const womanImg = new Image();
+    womanImg.onload = () => {
+      // Upscale woman_final.png 3x with smooth interpolation + soft blur so Marching Squares traces silky-smooth curves
+      const scale = 3;
+      const c = document.createElement("canvas");
+      c.width = womanImg.width * scale;
+      c.height = womanImg.height * scale;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.filter = "blur(1.2px)";
+      ctx.drawImage(womanImg, 0, 0, c.width, c.height);
+      ctx.filter = "none";
+      womanMaskCanvas = c;
+      womanImgLoaded = true;
+      scheduleRebuild();
+    };
+    womanImg.src = WOMAN_IMG_SRC;
+
+    function showToast(msg, duration = 3000) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), duration);
+    }
+
+    function getFontFamily(style) {
+      if (style === "script") {
+        return "'Great Vibes', 'Brush Script MT', 'Snell Roundhand', 'Segoe Script', cursive";
+      }
+      if (style === "serif") {
+        return "Georgia, 'Times New Roman', serif";
+      }
+      return "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+    }
+
+    function drawCurvedTopText(ctx, text, cx, cy, radius, fontSizePx, fontStr) {
+      if (!text) return;
+      ctx.save();
+      ctx.font = fontStr;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const chars = text.split("");
+      const widths = chars.map((ch) => ctx.measureText(ch).width);
+      const letterGap = fontSizePx * 0.14;
+      const totalArcLen = widths.reduce((a, b) => a + b, 0) + letterGap * Math.max(0, chars.length - 1);
+      const totalAngle = totalArcLen / radius;
+      let angle = -Math.PI / 2 - totalAngle / 2;
+
+      for (let i = 0; i < chars.length; i++) {
+        const w = widths[i];
+        const charAngle = angle + (w / 2) / radius;
+        ctx.save();
+        ctx.translate(cx + Math.cos(charAngle) * radius, cy + Math.sin(charAngle) * radius);
+        ctx.rotate(charAngle + Math.PI / 2);
+        ctx.fillText(chars[i], 0, 0);
+        ctx.restore();
+        angle += (w + letterGap) / radius;
+      }
+      ctx.restore();
+    }
+
+    function drawDilated(targetCtx, srcCanvas, offsetPx, steps = 24) {
+      if (offsetPx <= 0.4) {
+        targetCtx.drawImage(srcCanvas, 0, 0);
+        return;
+      }
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        targetCtx.drawImage(srcCanvas, Math.cos(a) * offsetPx, Math.sin(a) * offsetPx);
+      }
+      if (offsetPx > 2.2) {
+        const halfR = offsetPx * 0.55;
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * Math.PI * 2;
+          targetCtx.drawImage(srcCanvas, Math.cos(a) * halfR, Math.sin(a) * halfR);
+        }
+      }
+      targetCtx.drawImage(srcCanvas, 0, 0);
+    }
+
+    // ==================== LAYER CANVAS BUILDER ====================
+    // Produces 3 anti-aliased grayscale/alpha canvases for Base (L1), Woman (L2), Text/Name (L3)
+    function buildLayerCanvases(gridSize, customBabyName) {
+      const babyName = customBabyName !== undefined ? customBabyName : state.babyName;
+      const R = state.diameterMm / 2;
+      const tabExtra = 9.0;
+      const worldSizeMm = state.diameterMm + tabExtra * 2;
+      const pxPerMm = gridSize / worldSizeMm;
+      const cx = gridSize / 2;
+      const cy = gridSize / 2 + (tabExtra * 0.35) * pxPerMm;
+
+      const rPx = R * pxPerMm;
+      const ringPx = state.ringWidthMm * pxPerMm;
+      const offsetPx = state.offsetMm * pxPerMm;
+      const holeRPx = (state.holeDiamMm / 2) * pxPerMm;
+      const tabOuterRPx = holeRPx + 2.7 * pxPerMm;
+      const tabCy = cy - rPx - 2.9 * pxPerMm;
+
+      const makeCanvas = () => {
+        const c = document.createElement("canvas");
+        c.width = gridSize;
+        c.height = gridSize;
+        return c;
+      };
+
+      // --- LAYER 2: Centered Woman Silhouette ---
+      const womanC = makeCanvas();
+      const wCtx = womanC.getContext("2d");
+      if (womanImgLoaded && womanMaskCanvas) {
+        const wScale = state.womanScale / 100;
+        const aspect = womanMaskCanvas.width / womanMaskCanvas.height;
+        const wTargetH = (rPx * 1.42) * wScale;
+        const wTargetW = wTargetH * aspect;
+        const wx = cx - wTargetW / 2 + state.womanX * pxPerMm;
+        const wy = cy - wTargetH / 2 + rPx * 0.14 + state.womanY * pxPerMm;
+        wCtx.imageSmoothingEnabled = true;
+        wCtx.imageSmoothingQuality = "high";
+        wCtx.drawImage(womanMaskCanvas, wx, wy, wTargetW, wTargetH);
+      }
+
+      // --- LAYER 3: Curved ELEVARE Just Inside Top Ring + Overlaid Baby Name & Year ---
+      const topC = makeCanvas();
+      const tCtx = topC.getContext("2d");
+      const brandC = makeCanvas();
+      const brCtx = brandC.getContext("2d");
+      brCtx.fillStyle = "#ffffff";
+
+      const brandStr = (state.brandText || "").trim();
+      const nameStr = (babyName || "").trim();
+      const subStr = (state.subtitle || "").trim();
+
+      const bSize = Math.round(rPx * 0.125 * (state.ringTextScale / 100));
+      const innerEdgeR = rPx - ringPx;
+      const brandRadius = innerEdgeR - bSize * 0.65 - state.ringTextInward * pxPerMm;
+
+      let brandHalfAngle = 0;
+      if (brandStr) {
+        const bFont = `700 ${bSize}px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
+        drawCurvedTopText(brCtx, brandStr, cx, cy, brandRadius, bSize, bFont);
+        tCtx.drawImage(brandC, 0, 0);
+
+        brCtx.save();
+        brCtx.font = bFont;
+        const chars = brandStr.split("");
+        const widths = chars.map((ch) => brCtx.measureText(ch).width);
+        const letterGap = bSize * 0.14;
+        const totalArcLen = widths.reduce((a, b) => a + b, 0) + letterGap * Math.max(0, chars.length - 1);
+        brandHalfAngle = (totalArcLen / brandRadius) / 2;
+        brCtx.restore();
+      }
+
+      const overlayC = makeCanvas();
+      const oCtx = overlayC.getContext("2d");
+      oCtx.fillStyle = "#ffffff";
+      oCtx.textAlign = "center";
+      oCtx.textBaseline = "middle";
+
+      const tScale = state.textScale / 100;
+      const fontFam = getFontFamily(state.fontStyle);
+      const maxNameW = rPx * 1.45;
+      const nameX = cx + state.nameX * pxPerMm;
+      const nameY = cy + rPx * 0.34 + state.nameY * pxPerMm;
+      const yearY = cy + rPx * 0.64 + state.nameY * pxPerMm;
+
+      if (nameStr) {
+        const nSize = Math.round(rPx * 0.38 * tScale);
+        oCtx.font = `${state.fontStyle === "script" ? "italic " : ""}700 ${nSize}px ${fontFam}`;
+        oCtx.fillText(nameStr, nameX, nameY, maxNameW);
+      }
+      if (subStr) {
+        const sSize = Math.round(rPx * 0.15 * tScale);
+        oCtx.font = `700 ${sSize}px 'Inter', -apple-system, BlinkMacSystemFont, sans-serif`;
+        oCtx.fillText(subStr, nameX, yearY, maxNameW * 0.6);
+      }
+      tCtx.drawImage(overlayC, 0, 0);
+
+      // --- LAYER 1: Outer Ring + Hook Tab + Offsets (No bottom bridge!) ---
+      const baseC = makeCanvas();
+      const bCtx = baseC.getContext("2d");
+
+      if (state.backingMode === "solid") {
+        bCtx.fillStyle = "#ffffff";
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, rPx, 0, Math.PI * 2);
+        bCtx.fill();
+      } else {
+        bCtx.strokeStyle = "#ffffff";
+        bCtx.lineWidth = ringPx;
+        bCtx.beginPath();
+        bCtx.arc(cx, cy, rPx - ringPx / 2, 0, Math.PI * 2);
+        bCtx.stroke();
+
+        // Dilated woman silhouette underneath (connects her to outer ring)
+        drawDilated(bCtx, womanC, offsetPx, 24);
+
+        // Dilated name & year offset underneath
+        drawDilated(bCtx, overlayC, offsetPx * 0.95, 20);
+
+        // Smooth continuous-radius curved banner under ELEVARE connecting cleanly to the outer ring
+        if (brandStr) {
+          bCtx.save();
+          bCtx.strokeStyle = "#ffffff";
+          bCtx.lineCap = "round";
+          const outerConnectR = rPx - ringPx * 0.45;
+          const innerArcR = brandRadius - bSize * 0.48 - offsetPx * 0.75;
+          const bandW = Math.max(2 * pxPerMm, outerConnectR - innerArcR);
+          const midArcR = (outerConnectR + innerArcR) / 2;
+          const padAngle = (offsetPx * 0.6) / brandRadius;
+          bCtx.lineWidth = bandW;
+          bCtx.beginPath();
+          bCtx.arc(cx, cy, midArcR, -Math.PI / 2 - brandHalfAngle - padAngle, -Math.PI / 2 + brandHalfAngle + padAngle);
+          bCtx.stroke();
+          bCtx.restore();
+        }
+      }
+
+      // Hook tab at top
+      bCtx.fillStyle = "#ffffff";
+      bCtx.beginPath();
+      bCtx.arc(cx, tabCy, tabOuterRPx, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.fillRect(cx - tabOuterRPx * 0.85, tabCy, tabOuterRPx * 1.7, rPx * 0.14 + 3 * pxPerMm);
+
+      // Cut out hook hole cleanly
+      bCtx.globalCompositeOperation = "destination-out";
+      bCtx.beginPath();
+      bCtx.arc(cx, tabCy, holeRPx, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.globalCompositeOperation = "source-over";
+
+      // Clip Layer 2 & Layer 3 to Layer 1 so nothing extends outside the ornament/hook hole
+      const maskLayer = (targetCanvas) => {
+        const ctx = targetCanvas.getContext("2d");
+        ctx.globalCompositeOperation = "destination-in";
+        ctx.drawImage(baseC, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+      };
+      maskLayer(womanC);
+      maskLayer(topC);
+
+      return { gridSize, worldSizeMm, baseC, womanC, topC };
+    }
+
+    // ==================== SMOOTH VECTOR MARCHING SQUARES + EARCUT ====================
+    function extractSmoothPolygons(canvas, gridSize, worldSizeMm, smoothPasses = 2, simplifyTolMm = 0.025) {
+      const ctx = canvas.getContext("2d");
+      const img = ctx.getImageData(0, 0, gridSize, gridSize).data;
+
+      // Padded scalar field (W = gridSize + 2) so all contours are strictly closed
+      const W = gridSize + 2;
+      const field = new Float32Array(W * W);
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          field[(y + 1) * W + (x + 1)] = img[(y * gridSize + x) * 4 + 3]; // alpha channel 0..255
+        }
+      }
+
+      const iso = 127.5;
+      const cellMm = worldSizeMm / gridSize;
+      const halfMm = worldSizeMm / 2;
+
+      // Convert padded grid coords to world mm (Y up)
+      const toWorldX = (gx) => (gx - 1) * cellMm - halfMm;
+      const toWorldY = (gy) => halfMm - (gy - 1) * cellMm;
+
+      // Edge keys: horizontal edge (x,y)-(x+1,y) => (y*W + x)*2; vertical edge (x,y)-(x,y+1) => (y*W + x)*2 + 1
+      const hKey = (x, y) => (y * W + x) * 2;
+      const vKey = (x, y) => (y * W + x) * 2 + 1;
+
+      const adj = new Map(); // edgeKey -> array of { toKey, x, y }
+      const pts = new Map(); // edgeKey -> [wx, wy]
+
+      function getEdgePt(key, x, y, isVert, vA, vB) {
+        if (!pts.has(key)) {
+          const t = Math.abs(vB - vA) < 1e-5 ? 0.5 : (iso - vA) / (vB - vA);
+          const tc = Math.max(0.01, Math.min(0.99, t));
+          const gx = isVert ? x : x + tc;
+          const gy = isVert ? y + tc : y;
+          pts.set(key, [toWorldX(gx), toWorldY(gy)]);
+        }
+        return key;
+      }
+
+      function addSeg(k1, k2) {
+        if (!adj.has(k1)) adj.set(k1, []);
+        if (!adj.has(k2)) adj.set(k2, []);
+        adj.get(k1).push(k2);
+        adj.get(k2).push(k1);
+      }
+
+      for (let y = 0; y < W - 1; y++) {
+        for (let x = 0; x < W - 1; x++) {
+          const v0 = field[y * W + x];             // TL
+          const v1 = field[y * W + x + 1];         // TR
+          const v2 = field[(y + 1) * W + x + 1];   // BR
+          const v3 = field[(y + 1) * W + x];       // BL
+
+          let idx = 0;
+          if (v0 >= iso) idx |= 8;
+          if (v1 >= iso) idx |= 4;
+          if (v2 >= iso) idx |= 2;
+          if (v3 >= iso) idx |= 1;
+          if (idx === 0 || idx === 15) continue;
+
+          const top = () => getEdgePt(hKey(x, y), x, y, false, v0, v1);
+          const right = () => getEdgePt(vKey(x + 1, y), x + 1, y, true, v1, v2);
+          const bottom = () => getEdgePt(hKey(x, y + 1), x, y + 1, false, v3, v2);
+          const left = () => getEdgePt(vKey(x, y), x, y, true, v0, v3);
+
+          switch (idx) {
+            case 1: case 14: addSeg(left(), bottom()); break;
+            case 2: case 13: addSeg(bottom(), right()); break;
+            case 3: case 12: addSeg(left(), right()); break;
+            case 4: case 11: addSeg(top(), right()); break;
+            case 6: case 9: addSeg(top(), bottom()); break;
+            case 7: case 8: addSeg(left(), top()); break;
+            case 5: {
+              const avg = (v0 + v1 + v2 + v3) * 0.25;
+              if (avg >= iso) { addSeg(left(), top()); addSeg(bottom(), right()); }
+              else { addSeg(left(), bottom()); addSeg(top(), right()); }
+              break;
+            }
+            case 10: {
+              const avg = (v0 + v1 + v2 + v3) * 0.25;
+              if (avg >= iso) { addSeg(top(), right()); addSeg(left(), bottom()); }
+              else { addSeg(left(), top()); addSeg(bottom(), right()); }
+              break;
+            }
+          }
+        }
+      }
+
+      // Chain segments into closed loops
+      const visited = new Set();
+      const rawLoops = [];
+      for (const startKey of adj.keys()) {
+        if (visited.has(startKey)) continue;
+        const loop = [];
+        let curr = startKey;
+        let prev = -1;
+        while (curr !== undefined && !visited.has(curr)) {
+          visited.add(curr);
+          loop.push(pts.get(curr));
+          const nbrs = adj.get(curr) || [];
+          let next = nbrs.find((n) => n !== prev && !visited.has(n));
+          if (next === undefined) break;
+          prev = curr;
+          curr = next;
+        }
+        if (loop.length >= 4) rawLoops.push(loop);
+      }
+
+      // Laplacian smoothing + RDP simplification
+      function smoothLoop(loop, passes) {
+        let cur = loop;
+        for (let p = 0; p < passes; p++) {
+          const n = cur.length;
+          const next = new Array(n);
+          for (let i = 0; i < n; i++) {
+            const a = cur[(i - 1 + n) % n];
+            const b = cur[i];
+            const c = cur[(i + 1) % n];
+            next[i] = [
+              0.22 * a[0] + 0.56 * b[0] + 0.22 * c[0],
+              0.22 * a[1] + 0.56 * b[1] + 0.22 * c[1],
+            ];
+          }
+          cur = next;
+        }
+        return cur;
+      }
+
+      function rdpClosed(loop, tol) {
+        if (loop.length <= 6 || tol <= 0) return loop;
+        const tolSq = tol * tol;
+        function distSq(p, a, b) {
+          let dx = b[0] - a[0], dy = b[1] - a[1];
+          const lenSq = dx * dx + dy * dy;
+          let t = lenSq === 0 ? 0 : ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+          const px = a[0] + t * dx, py = a[1] + t * dy;
+          return (p[0] - px) ** 2 + (p[1] - py) ** 2;
+        }
+        function simplify(ptsArr, start, end, out) {
+          let maxD = 0, idx = start;
+          for (let i = start + 1; i < end; i++) {
+            const d = distSq(ptsArr[i], ptsArr[start], ptsArr[end]);
+            if (d > maxD) { maxD = d; idx = i; }
+          }
+          if (maxD > tolSq) {
+            simplify(ptsArr, start, idx, out);
+            out.push(ptsArr[idx]);
+            simplify(ptsArr, idx, end, out);
+          }
+        }
+        const half = Math.floor(loop.length / 2);
+        const out = [loop[0]];
+        simplify(loop, 0, half, out);
+        out.push(loop[half]);
+        simplify(loop, half, loop.length - 1, out);
+        return out.length >= 3 ? out : loop;
+      }
+
+      function signedArea(ring) {
+        let a = 0;
+        for (let i = 0, n = ring.length; i < n; i++) {
+          const p = ring[i], q = ring[(i + 1) % n];
+          a += p[0] * q[1] - q[0] * p[1];
+        }
+        return a * 0.5;
+      }
+
+      function pointInRing(pt, ring) {
+        let inside = false;
+        const x = pt[0], y = pt[1];
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const xi = ring[i][0], yi = ring[i][1];
+          const xj = ring[j][0], yj = ring[j][1];
+          if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi)) {
+            inside = !inside;
+          }
+        }
+        return inside;
+      }
+
+      const processed = [];
+      for (const rl of rawLoops) {
+        const sm = smoothLoop(rl, smoothPasses);
+        const sp = rdpClosed(sm, simplifyTolMm);
+        const area = signedArea(sp);
+        if (Math.abs(area) < 0.03) continue; // ignore tiny dust specs
+        processed.push({ ring: sp, absArea: Math.abs(area), area });
+      }
+
+      // Sort largest area first to build nesting hierarchy
+      processed.sort((a, b) => b.absArea - a.absArea);
+      const n = processed.length;
+      const depths = new Int32Array(n);
+      const parent = new Int32Array(n).fill(-1);
+
+      for (let i = 0; i < n; i++) {
+        const testPt = processed[i].ring[0];
+        let d = 0;
+        let immediateParent = -1;
+        for (let j = i - 1; j >= 0; j--) {
+          if (pointInRing(testPt, processed[j].ring)) {
+            d++;
+            if (immediateParent === -1) immediateParent = j;
+          }
+        }
+        depths[i] = d;
+        parent[i] = immediateParent;
+      }
+
+      // Group into { outer: ring (CCW), holes: [ring (CW), ...] }
+      const polygons = [];
+      const polyMap = new Map();
+      for (let i = 0; i < n; i++) {
+        if (depths[i] % 2 === 0) {
+          let outer = processed[i].ring;
+          if (processed[i].area < 0) outer = outer.slice().reverse(); // enforce CCW
+          const poly = { outer, holes: [] };
+          polygons.push(poly);
+          polyMap.set(i, poly);
+        } else {
+          const pIdx = parent[i];
+          const host = polyMap.get(pIdx);
+          if (host) {
+            let hole = processed[i].ring;
+            if (processed[i].area > 0) hole = hole.slice().reverse(); // enforce CW
+            host.holes.push(hole);
+          }
+        }
+      }
+      return polygons;
+    }
+
+    // Extrude array of { outer, holes } from zBot to zTop using earcut
+    function extrudePolygons(polygons, zBot, zTop, colorHex, pos, nrm, col) {
+      const cObj = colorHex ? new THREE.Color(colorHex) : null;
+
+      function pushTri(x1, y1, z1, x2, y2, z2, x3, y3, z3, nx, ny, nz) {
+        pos.push(x1, y1, z1, x2, y2, z2, x3, y3, z3);
+        nrm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+        if (cObj) {
+          col.push(cObj.r, cObj.g, cObj.b, cObj.r, cObj.g, cObj.b, cObj.r, cObj.g, cObj.b);
+        }
+      }
+
+      for (const poly of polygons) {
+        const allRings = [poly.outer, ...poly.holes];
+        const contourVecs = poly.outer.map((p) => new THREE.Vector2(p[0], p[1]));
+        const holeVecs = poly.holes.map((h) => h.map((p) => new THREE.Vector2(p[0], p[1])));
+        const allPts = [];
+        for (const r of allRings) {
+          for (const p of r) allPts.push(p);
+        }
+
+        const faces = THREE.ShapeUtils.triangulateShape(contourVecs, holeVecs);
+
+        // Top cap (+Z) & Bottom cap (-Z)
+        for (let i = 0; i < faces.length; i++) {
+          const f = faces[i];
+          const p0 = allPts[f[0]], p1 = allPts[f[1]], p2 = allPts[f[2]];
+          pushTri(p0[0], p0[1], zTop, p1[0], p1[1], zTop, p2[0], p2[1], zTop, 0, 0, 1);
+          pushTri(p0[0], p0[1], zBot, p2[0], p2[1], zBot, p1[0], p1[1], zBot, 0, 0, -1);
+        }
+
+        // Side walls (outer is CCW -> outward normal is (dy, -dx); holes are CW -> outward normal is also (dy, -dx)!)
+        for (const ring of allRings) {
+          const m = ring.length;
+          for (let i = 0; i < m; i++) {
+            const p0 = ring[i];
+            const p1 = ring[(i + 1) % m];
+            const dx = p1[0] - p0[0];
+            const dy = p1[1] - p0[1];
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = dy / len;
+            const ny = -dx / len;
+            pushTri(p0[0], p0[1], zBot, p1[0], p1[1], zBot, p1[0], p1[1], zTop, nx, ny, 0);
+            pushTri(p0[0], p0[1], zBot, p1[0], p1[1], zTop, p0[0], p0[1], zTop, nx, ny, 0);
+          }
+        }
+      }
+    }
+
+    function buildVectorMesh(gridSize, includeColors, customBabyName) {
+      const { worldSizeMm, baseC, womanC, topC } = buildLayerCanvases(gridSize, customBabyName);
+      const simplifyTol = gridSize > 450 ? 0.020 : 0.032;
+
+      const polys1 = extractSmoothPolygons(baseC, gridSize, worldSizeMm, 2, simplifyTol);
+      const polys2 = extractSmoothPolygons(womanC, gridSize, worldSizeMm, 2, simplifyTol);
+      const polys3 = extractSmoothPolygons(topC, gridSize, worldSizeMm, 2, simplifyTol);
+
+      const pos = [];
+      const nrm = [];
+      const col = includeColors ? [] : null;
+
+      const z1 = state.baseZ;
+      const z2 = state.baseZ + state.midStepZ;
+      const z3 = z2 + state.topStepZ;
+
+      extrudePolygons(polys1, 0, z1, includeColors ? state.colorBase : null, pos, nrm, col);
+      // Overlap by 0.01mm at layer seams so slicers treat stacked shells as one fused solid
+      extrudePolygons(polys2, Math.max(0, z1 - 0.01), z2, includeColors ? state.colorMid : null, pos, nrm, col);
+      extrudePolygons(polys3, Math.max(0, z2 - 0.01), z3, includeColors ? state.colorTop : null, pos, nrm, col);
+
+      return {
+        positions: new Float32Array(pos),
+        normals: new Float32Array(nrm),
+        colors: includeColors ? new Float32Array(col) : null,
+        triCount: pos.length / 9,
+        baseC,
+        womanC,
+        topC,
+      };
+    }
+
+    // Crisp anti-aliased 2D Preview directly from the layered canvases
+    function render2DPreview(baseC, womanC, topC) {
+      const canvas = document.getElementById("preview-2d-canvas");
+      const N = canvas.width;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, N, N);
+
+      const drawTinted = (srcCanvas, colorHex) => {
+        const tmp = document.createElement("canvas");
+        tmp.width = N;
+        tmp.height = N;
+        const tCtx = tmp.getContext("2d");
+        tCtx.drawImage(srcCanvas, 0, 0, N, N);
+        tCtx.globalCompositeOperation = "source-in";
+        tCtx.fillStyle = colorHex;
+        tCtx.fillRect(0, 0, N, N);
+        ctx.drawImage(tmp, 0, 0);
+      };
+
+      drawTinted(baseC, state.colorBase);
+      drawTinted(womanC, state.colorMid);
+      drawTinted(topC, state.colorTop);
+
+      document.getElementById("legend-c1").style.backgroundColor = state.colorBase;
+      document.getElementById("legend-c2").style.backgroundColor = state.colorMid;
+      document.getElementById("legend-c3").style.backgroundColor = state.colorTop;
+    }
+
+    function buildBinarySTL(meshData) {
+      const { positions, normals, triCount } = meshData;
+      const buffer = new ArrayBuffer(84 + triCount * 50);
+      const view = new DataView(buffer);
+      const header = "Elevare Perinatal Smooth Vector Ornament STL";
+      for (let i = 0; i < 80; i++) view.setUint8(i, i < header.length ? header.charCodeAt(i) : 32);
+      view.setUint32(80, triCount, true);
+
+      let offset = 84;
+      for (let t = 0; t < triCount; t++) {
+        const b = t * 9;
+        view.setFloat32(offset, normals[b], true);
+        view.setFloat32(offset + 4, normals[b + 1], true);
+        view.setFloat32(offset + 8, normals[b + 2], true);
+        view.setFloat32(offset + 12, positions[b], true);
+        view.setFloat32(offset + 16, positions[b + 1], true);
+        view.setFloat32(offset + 20, positions[b + 2], true);
+        view.setFloat32(offset + 24, positions[b + 3], true);
+        view.setFloat32(offset + 28, positions[b + 4], true);
+        view.setFloat32(offset + 32, positions[b + 5], true);
+        view.setFloat32(offset + 36, positions[b + 6], true);
+        view.setFloat32(offset + 40, positions[b + 7], true);
+        view.setFloat32(offset + 44, positions[b + 8], true);
+        view.setUint16(offset + 48, 0, true);
+        offset += 50;
+      }
+      return new Blob([buffer], { type: "application/octet-stream" });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // ==================== THREE.JS VIEWPORT ====================
+    const container = document.getElementById("three-container");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dirLight1 = new THREE.DirectionalLight(0xfffaf0, 0.85);
+    dirLight1.position.set(60, 80, 110);
+    scene.add(dirLight1);
+    const dirLight2 = new THREE.DirectionalLight(0xe6eef8, 0.35);
+    dirLight2.position.set(-70, -50, 60);
+    scene.add(dirLight2);
+
+    let ornamentMesh = null;
+    const orbit = {
+      theta: 0.35,
+      phi: 0.72,
+      radius: 205,
+      target: new THREE.Vector3(0, 0, 1),
+      dragging: false,
+      panning: false,
+      lastX: 0,
+      lastY: 0,
+    };
+
+    function updateCamera() {
+      const sinPhi = Math.sin(orbit.phi);
+      const cosPhi = Math.cos(orbit.phi);
+      camera.position.set(
+        orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta),
+        orbit.target.y - orbit.radius * sinPhi * Math.cos(orbit.theta),
+        orbit.target.z + orbit.radius * cosPhi
+      );
+      camera.up.set(0, 0, 1);
+      camera.lookAt(orbit.target);
+    }
+
+    function resizeRenderer() {
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 400;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener("resize", resizeRenderer);
+
+    const domEl = renderer.domElement;
+    domEl.addEventListener("contextmenu", (e) => e.preventDefault());
+    domEl.addEventListener("pointerdown", (e) => {
+      orbit.dragging = true;
+      orbit.panning = e.button === 2 || e.shiftKey;
+      orbit.lastX = e.clientX;
+      orbit.lastY = e.clientY;
+      domEl.setPointerCapture(e.pointerId);
+    });
+    domEl.addEventListener("pointermove", (e) => {
+      if (!orbit.dragging) return;
+      const dx = e.clientX - orbit.lastX;
+      const dy = e.clientY - orbit.lastY;
+      orbit.lastX = e.clientX;
+      orbit.lastY = e.clientY;
+      if (orbit.panning) {
+        orbit.target.x -= dx * 0.15;
+        orbit.target.y += dy * 0.15;
+      } else {
+        orbit.theta -= dx * 0.008;
+        orbit.phi = Math.max(0.02, Math.min(Math.PI * 0.49, orbit.phi - dy * 0.008));
+      }
+      updateCamera();
+    });
+    domEl.addEventListener("pointerup", () => { orbit.dragging = false; });
+    domEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      orbit.radius = Math.max(55, Math.min(320, orbit.radius + e.deltaY * 0.12));
+      updateCamera();
+    }, { passive: false });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+
+    // ==================== REBUILD & SLICER GUIDE ====================
+    let rebuildTimer = null;
+    function scheduleRebuild() {
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(rebuildPreview, 50);
+    }
+
+    function updateSlicerGuide() {
+      const lh = state.layerHeight;
+      const z1 = state.baseZ;
+      const z2 = +(state.baseZ + state.midStepZ).toFixed(2);
+      const z3 = +(z2 + state.topStepZ).toFixed(2);
+      const swap1Layer = Math.round(z1 / lh) + 1;
+      const swap2Layer = Math.round(z2 / lh) + 1;
+
+      document.getElementById("slicer-guide").innerHTML = `
+        <div><strong>1. Ring &amp; Offset Base (Color 1):</strong> 0.00 &rarr; ${z1.toFixed(2)} mm</div>
+        <div><strong>2. Swap to Color 2 (Woman):</strong> At <strong>${z1.toFixed(2)} mm</strong> (Layer ${swap1Layer})</div>
+        <div><strong>3. Swap to Color 3 (ELEVARE &amp; Name):</strong> At <strong>${z2.toFixed(2)} mm</strong> (Layer ${swap2Layer})</div>
+        <div class="text-stone-500 pt-0.5">Total thickness: <strong>${z3.toFixed(2)} mm</strong></div>
+      `;
+    }
+
+    function rebuildPreview() {
+      updateSlicerGuide();
+      const meshData = buildVectorMesh(380, true);
+      render2DPreview(meshData.baseC, meshData.womanC, meshData.topC);
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(meshData.positions, 3));
+      geo.setAttribute("normal", new THREE.BufferAttribute(meshData.normals, 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(meshData.colors, 3));
+
+      if (ornamentMesh) {
+        ornamentMesh.geometry.dispose();
+        ornamentMesh.geometry = geo;
+      } else {
+        ornamentMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.45,
+          metalness: 0.05,
+        }));
+        scene.add(ornamentMesh);
+      }
+
+      const totalZ = (state.baseZ + state.midStepZ + state.topStepZ).toFixed(2);
+      document.getElementById("mesh-stats").textContent =
+        `${state.diameterMm.toFixed(1)} mm (${(state.diameterMm / 25.4).toFixed(2)}") • ${totalZ} mm • ${meshData.triCount.toLocaleString()} tris`;
+    }
+
+    // ==================== VIEW MODE & INPUT WIRING ====================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const grid = document.getElementById("preview-grid");
+      const p2 = document.getElementById("pane-2d");
+      const p3 = document.getElementById("pane-3d");
+      const camCtrls = document.getElementById("cam-controls");
+
+      ["view-split", "view-2d", "view-3d"].forEach((id) => {
+        const b = document.getElementById(id);
+        b.className = id === `view-${mode}`
+          ? "px-2.5 py-1 text-xs font-medium rounded bg-stone-900 text-white cursor-pointer"
+          : "px-2.5 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer";
+      });
+
+      if (mode === "split") {
+        grid.className = "flex-1 grid grid-cols-1 md:grid-cols-2 gap-0 overflow-hidden relative";
+        p2.classList.remove("hidden");
+        p3.classList.remove("hidden");
+        camCtrls.classList.remove("hidden");
+      } else if (mode === "2d") {
+        grid.className = "flex-1 grid grid-cols-1 gap-0 overflow-hidden relative";
+        p2.classList.remove("hidden");
+        p3.classList.add("hidden");
+        camCtrls.classList.add("hidden");
+      } else {
+        grid.className = "flex-1 grid grid-cols-1 gap-0 overflow-hidden relative";
+        p2.classList.add("hidden");
+        p3.classList.remove("hidden");
+        camCtrls.classList.remove("hidden");
+      }
+      setTimeout(resizeRenderer, 20);
+    }
+
+    document.getElementById("view-split").addEventListener("click", () => setViewMode("split"));
+    document.getElementById("view-2d").addEventListener("click", () => setViewMode("2d"));
+    document.getElementById("view-3d").addEventListener("click", () => setViewMode("3d"));
+
+    function bindInput(id, key, transform, displayId, fmt) {
+      const el = document.getElementById(id);
+      const handler = () => {
+        state[key] = transform ? transform(el.value) : el.value;
+        if (displayId && fmt) document.getElementById(displayId).textContent = fmt(state[key]);
+        if (key === "diameterMm") document.getElementById("dim-inches").textContent = `${(state.diameterMm / 25.4).toFixed(2)} in`;
+        scheduleRebuild();
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    }
+
+    bindInput("input-baby-name", "babyName");
+    bindInput("input-brand", "brandText");
+    bindInput("input-subtitle", "subtitle");
+    bindInput("select-backing", "backingMode");
+    bindInput("select-font", "fontStyle");
+    bindInput("range-diameter", "diameterMm", parseFloat, "val-diameter", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-ring", "ringWidthMm", parseFloat, "val-ring", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-offset", "offsetMm", parseFloat, "val-offset", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-hole", "holeDiamMm", parseFloat, "val-hole", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-base-z", "baseZ", parseFloat, "val-base-z", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-mid-z", "midStepZ", parseFloat, "val-mid-z", (v) => `+${v.toFixed(1)} mm`);
+    bindInput("range-top-z", "topStepZ", parseFloat, "val-top-z", (v) => `+${v.toFixed(1)} mm`);
+    bindInput("range-woman-scale", "womanScale", parseInt, "val-woman-scale", (v) => `${v}%`);
+    bindInput("range-text-scale", "textScale", parseInt, "val-text-scale", (v) => `${v}%`);
+    bindInput("range-ring-text-scale", "ringTextScale", parseInt, "val-ring-text-scale", (v) => `${v}%`);
+    bindInput("range-woman-x", "womanX", parseFloat, "val-woman-x", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-woman-y", "womanY", parseFloat, "val-woman-y", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-name-x", "nameX", parseFloat, "val-name-x", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-name-y", "nameY", parseFloat, "val-name-y", (v) => `${v.toFixed(1)} mm`);
+    bindInput("range-ring-text-inward", "ringTextInward", parseFloat, "val-ring-text-inward", (v) => `${v.toFixed(1)} mm`);
+    bindInput("color-base", "colorBase");
+    bindInput("color-mid", "colorMid");
+    bindInput("color-top", "colorTop");
+    bindInput("select-layer-height", "layerHeight", parseFloat);
+
+    document.getElementById("btn-reset-pos").addEventListener("click", () => {
+      state.womanX = 0; state.womanY = 0; state.nameX = 0; state.nameY = 0; state.ringTextInward = 0;
+      ["range-woman-x", "range-woman-y", "range-name-x", "range-name-y", "range-ring-text-inward"].forEach((id) => {
+        document.getElementById(id).value = "0";
+      });
+      ["val-woman-x", "val-woman-y", "val-name-x", "val-name-y", "val-ring-text-inward"].forEach((id) => {
+        document.getElementById(id).textContent = "0.0 mm";
+      });
+      scheduleRebuild();
+    });
+
+    function setCamBtnActive(activeId) {
+      ["cam-angle", "cam-top", "cam-side"].forEach((id) => {
+        const b = document.getElementById(id);
+        b.className = id === activeId
+          ? "px-2 py-1 text-xs font-medium rounded bg-amber-800 text-white cursor-pointer"
+          : "px-2 py-1 text-xs font-medium rounded text-stone-700 hover:bg-stone-100 cursor-pointer";
+      });
+    }
+
+    document.getElementById("cam-angle").addEventListener("click", () => {
+      orbit.theta = 0.35; orbit.phi = 0.72; orbit.radius = 205; orbit.target.set(0, 0, 1);
+      updateCamera(); setCamBtnActive("cam-angle");
+    });
+    document.getElementById("cam-top").addEventListener("click", () => {
+      orbit.theta = 0; orbit.phi = 0.02; orbit.radius = 195; orbit.target.set(0, 0, 1);
+      updateCamera(); setCamBtnActive("cam-top");
+    });
+    document.getElementById("cam-side").addEventListener("click", () => {
+      orbit.theta = 0; orbit.phi = 1.46; orbit.radius = 160; orbit.target.set(0, 0, 1);
+      updateCamera(); setCamBtnActive("cam-side");
+    });
+
+    document.getElementById("btn-export-stl").addEventListener("click", () => {
+      showToast("Generating smooth vector STL...");
+      setTimeout(() => {
+        const meshData = buildVectorMesh(640, false);
+        const blob = buildBinarySTL(meshData);
+        const slug = (state.babyName || "ornament").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        downloadBlob(blob, `elevare-ornament-${slug}.stl`);
+        showToast(`Downloaded elevare-ornament-${slug}.stl (${meshData.triCount.toLocaleString()} tris)`);
+      }, 30);
+    });
+
+    document.getElementById("btn-batch-export").addEventListener("click", () => {
+      const raw = document.getElementById("input-batch-names").value;
+      const names = raw.split(",").map((s) => s.trim()).filter(Boolean);
+      if (names.length === 0) {
+        showToast("Enter at least one baby name separated by commas.");
+        return;
+      }
+      let idx = 0;
+      function nextFile() {
+        if (idx >= names.length) {
+          showToast(`Finished exporting ${names.length} smooth STL files!`);
+          return;
+        }
+        const name = names[idx];
+        showToast(`Exporting ${idx + 1}/${names.length}: ${name}...`, 4000);
+        const meshData = buildVectorMesh(600, false, name);
+        const blob = buildBinarySTL(meshData);
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        downloadBlob(blob, `elevare-ornament-${slug}.stl`);
+        idx++;
+        setTimeout(nextFile, 350);
+      }
+      nextFile();
+    });
+
+    window.addEventListener("load", () => {
+      resizeRenderer();
+      updateCamera();
+      animate();
+      rebuildPreview();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => scheduleRebuild());
+      }
+    });
+  </script>
+</body>
+</html>

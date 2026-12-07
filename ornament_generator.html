@@ -51,12 +51,13 @@
         <p class="text-xs text-stone-500">Smooth vector-extruded STL generator for multi-color filament swaps</p>
       </div>
     </div>
-      <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-1 text-xs sm:text-sm">
-        <a href="index.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Lab Home</a>
-        <a href="ornament_generator.html" aria-current="page" class="px-2 py-1 rounded bg-amber-50 text-amber-900">Ornament Generator</a>
-        <a href="cycleandsip.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Cycle &amp; Sip</a>
-        <a href="turdtally" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">TurdTally</a>
-      </nav>
+    <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-1 text-xs sm:text-sm">
+      <a href="index.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Lab Home</a>
+      <a href="ornament_generator.html" aria-current="page" class="px-2 py-1 rounded bg-amber-50 text-amber-900">Ornament Generator</a>
+      <a href="elevare_ornament.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Elevare Ornament</a>
+      <a href="cycleandsip.html" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">Cycle &amp; Sip</a>
+      <a href="turdtally" class="px-2 py-1 rounded text-stone-600 hover:bg-stone-100">TurdTally</a>
+    </nav>
     <div class="flex items-center gap-2">
       <button id="btn-export-stl" class="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
         <span>Download .STL</span>
@@ -101,6 +102,41 @@
               <option value="serif">Classic Serif</option>
               <option value="sans">Modern Sans</option>
             </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="border-t border-stone-100"></div>
+
+      <!-- Center Artwork Upload -->
+      <section class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-400">Center Artwork</h2>
+          <button id="btn-reset-artwork" class="text-[11px] font-medium text-amber-800 hover:underline cursor-pointer hidden">Reset Default</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="input-custom-img" type="file" accept="image/*" class="hidden" />
+          <button id="btn-upload-img" class="flex-1 py-1.5 px-3 border border-stone-300 hover:bg-stone-50 text-stone-700 text-xs font-medium rounded-lg transition cursor-pointer">
+            Upload Custom PNG / SVG / Photo
+          </button>
+        </div>
+        <div id="custom-img-controls" class="hidden bg-stone-50 border border-stone-200 rounded-lg p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <select id="select-img-mode" class="text-xs border border-stone-300 rounded px-2 py-1 bg-white">
+              <option value="auto">Auto (Alpha / Photo)</option>
+              <option value="threshold">Force Photo Threshold</option>
+            </select>
+            <label class="flex items-center gap-1.5 text-xs text-stone-700 cursor-pointer">
+              <input id="chk-img-invert" type="checkbox" class="rounded accent-amber-800" />
+              <span>Invert</span>
+            </label>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <label for="range-img-threshold" class="text-stone-600 font-medium">Photo Threshold</label>
+              <span id="val-img-threshold" class="font-mono text-stone-800">140</span>
+            </div>
+            <input id="range-img-threshold" type="range" min="20" max="235" step="5" value="140" class="w-full" />
           </div>
         </div>
       </section>
@@ -382,29 +418,100 @@
       colorTop: "#2c4a3e",
       layerHeight: 0.20,
       viewMode: "split",
+      isCustomImg: false,
+      imgMode: "auto",
+      imgThreshold: 140,
+      imgInvert: false,
     };
 
     let womanMaskCanvas = null;
     let womanImgLoaded = false;
 
-    const womanImg = new Image();
-    womanImg.onload = () => {
-      // Upscale woman_final.png 3x with smooth interpolation + soft blur so Marching Squares traces silky-smooth curves
-      const scale = 3;
-      const c = document.createElement("canvas");
-      c.width = womanImg.width * scale;
-      c.height = womanImg.height * scale;
-      const ctx = c.getContext("2d");
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.filter = "blur(1.2px)";
-      ctx.drawImage(womanImg, 0, 0, c.width, c.height);
-      ctx.filter = "none";
-      womanMaskCanvas = c;
+    let activeSourceImg = new Image();
+
+    function processActiveImage() {
+      if (!activeSourceImg || !activeSourceImg.width) return;
+
+      if (!state.isCustomImg) {
+        const scale = 3;
+        const c = document.createElement("canvas");
+        c.width = activeSourceImg.width * scale;
+        c.height = activeSourceImg.height * scale;
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.filter = "blur(1.2px)";
+        ctx.drawImage(activeSourceImg, 0, 0, c.width, c.height);
+        ctx.filter = "none";
+        womanMaskCanvas = c;
+        womanImgLoaded = true;
+        scheduleRebuild();
+        return;
+      }
+
+      // Custom uploaded PNG / SVG / Photo
+      const maxDim = 750;
+      const ratio = Math.min(maxDim / activeSourceImg.width, maxDim / activeSourceImg.height, 3);
+      const w = Math.max(64, Math.round(activeSourceImg.width * ratio));
+      const h = Math.max(64, Math.round(activeSourceImg.height * ratio));
+
+      const rawC = document.createElement("canvas");
+      rawC.width = w;
+      rawC.height = h;
+      const rCtx = rawC.getContext("2d");
+      rCtx.imageSmoothingEnabled = true;
+      rCtx.imageSmoothingQuality = "high";
+      rCtx.drawImage(activeSourceImg, 0, 0, w, h);
+
+      const imgData = rCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      // Detect if image has meaningful transparency
+      let hasAlpha = false;
+      for (let i = 3; i < d.length; i += 16) {
+        if (d[i] < 245) { hasAlpha = true; break; }
+      }
+
+      const useThreshold = state.imgMode === "threshold" || !hasAlpha;
+      const thresh = state.imgThreshold;
+      const inv = state.imgInvert;
+
+      for (let i = 0; i < d.length; i += 4) {
+        let solid = false;
+        if (!useThreshold) {
+          solid = d[i + 3] >= 128;
+          if (inv) solid = !solid;
+        } else {
+          if (d[i + 3] < 40) {
+            solid = false;
+          } else {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            solid = inv ? (lum >= thresh) : (lum < thresh);
+          }
+        }
+        d[i] = 255;
+        d[i + 1] = 255;
+        d[i + 2] = 255;
+        d[i + 3] = solid ? 255 : 0;
+      }
+      rCtx.putImageData(imgData, 0, 0);
+
+      // Soft blur pass for smooth Marching Squares curves
+      const smoothC = document.createElement("canvas");
+      smoothC.width = w;
+      smoothC.height = h;
+      const sCtx = smoothC.getContext("2d");
+      sCtx.filter = "blur(1.4px)";
+      sCtx.drawImage(rawC, 0, 0);
+      sCtx.filter = "none";
+
+      womanMaskCanvas = smoothC;
       womanImgLoaded = true;
       scheduleRebuild();
-    };
-    womanImg.src = WOMAN_IMG_SRC;
+    }
+
+    activeSourceImg.onload = processActiveImage;
+    activeSourceImg.src = WOMAN_IMG_SRC;
 
     function showToast(msg, duration = 3000) {
       const el = document.getElementById("toast-box");
@@ -1225,6 +1332,57 @@
     bindInput("color-mid", "colorMid");
     bindInput("color-top", "colorTop");
     bindInput("select-layer-height", "layerHeight", parseFloat);
+
+    document.getElementById("btn-upload-img").addEventListener("click", () => {
+      document.getElementById("input-custom-img").click();
+    });
+
+    document.getElementById("input-custom-img").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.isCustomImg = true;
+          activeSourceImg = img;
+          document.getElementById("custom-img-controls").classList.remove("hidden");
+          document.getElementById("btn-reset-artwork").classList.remove("hidden");
+          processActiveImage();
+          showToast(`Loaded ${file.name}`);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-reset-artwork").addEventListener("click", () => {
+      state.isCustomImg = false;
+      document.getElementById("custom-img-controls").classList.add("hidden");
+      document.getElementById("btn-reset-artwork").classList.add("hidden");
+      document.getElementById("input-custom-img").value = "";
+      const defImg = new Image();
+      defImg.onload = () => {
+        activeSourceImg = defImg;
+        processActiveImage();
+        showToast("Restored default silhouette");
+      };
+      defImg.src = WOMAN_IMG_SRC;
+    });
+
+    document.getElementById("select-img-mode").addEventListener("change", (e) => {
+      state.imgMode = e.target.value;
+      processActiveImage();
+    });
+    document.getElementById("chk-img-invert").addEventListener("change", (e) => {
+      state.imgInvert = e.target.checked;
+      processActiveImage();
+    });
+    document.getElementById("range-img-threshold").addEventListener("input", (e) => {
+      state.imgThreshold = parseInt(e.target.value, 10);
+      document.getElementById("val-img-threshold").textContent = state.imgThreshold;
+      processActiveImage();
+    });
 
     document.getElementById("btn-reset-pos").addEventListener("click", () => {
       state.womanX = 0; state.womanY = 0; state.nameX = 0; state.nameY = 0; state.ringTextInward = 0;

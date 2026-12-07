@@ -75,6 +75,7 @@
       <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-300">
         <a href="index.html" class="hover:text-amber-300">Lab Home</a>
         <a href="ornament_generator.html" class="hover:text-amber-300">Ornament Generator</a>
+        <a href="elevare_ornament.html" class="hover:text-amber-300">Elevare Ornament</a>
         <a href="cycleandsip.html" class="hover:text-amber-300">Cycle &amp; Sip</a>
         <a href="turdtally" aria-current="page" class="text-amber-300">TurdTally</a>
       </nav>
