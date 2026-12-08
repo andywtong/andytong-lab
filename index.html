@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Andy Tong — Efficiency = $/Time (andytong.ca)</title>
-  <meta name="description" content="I'm Andy. As a solo operator running a mobile service business, I build lightweight software, AI workflows, and 3D-printed shop setups to increase $/time." />
+  <title>Andy Tong — Efficiency = $/Hour (andytong.ca)</title>
+  <meta name="description" content="I'm Andy. As a solo operator running a mobile service business, I build lightweight software, AI workflows, and 3D-printed shop setups to increase $/Hour." />
   <link rel="canonical" href="https://andytong.ca/" />
-  <meta property="og:title" content="Andy Tong — Efficiency = $/Time" />
+  <meta property="og:title" content="Andy Tong — Efficiency = $/Hour" />
   <meta property="og:description" content="If you're doing it twice, automate it. Lightweight software, AI workflows, and 3D-printed shop systems." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://andytong.ca/" />
@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="site-nav.js" defer></script>
 </head>
 <body class="selection:bg-[#1d4ed8] selection:text-[#f4f4f1]">
 
@@ -43,18 +44,21 @@
     <span id="intro-wordmark" class="font-brand-word">andytong</span>
   </div>
 
-  <header id="site-header" class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
-      <a id="nav-brand-target" href="index.html" class="font-brand-word inline-block origin-left text-[26px] text-[#111315]" style="transform: scaleY(1.1);">
+  <header id="site-header" class="site-nav-header">
+    <div class="site-nav-inner">
+      <a id="nav-brand-target" href="index.html" class="font-brand-word site-nav-brand">
         andytong
       </a>
-      <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]">
-        <a href="about.html" class="hover:text-[#111315] transition-colors">How I Think</a>
-        <a href="3d-printing.html" class="hover:text-[#111315] transition-colors">3D Printing</a>
-        <a href="automation.html" class="hover:text-[#111315] transition-colors">Automation</a>
-        <a href="#contact" class="hover:text-[#111315] transition-colors">Contact</a>
+      <button class="site-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav-menu">
+        <span class="site-nav-icon" aria-hidden="true"><span class="site-nav-bar"></span><span class="site-nav-bar"></span><span class="site-nav-bar"></span></span>
+      </button>
+      <nav id="site-nav-menu" class="site-nav-links" aria-label="Main navigation">
+        <a href="about.html">How I Think</a>
+        <a href="3d-printing.html">3D Printing</a>
+        <a href="automation.html">Automation</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <a href="mailto:andywtong@gmail.com" class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1d4ed8] hover:underline">
+      <a href="mailto:andywtong@gmail.com" class="site-nav-email">
         andywtong@gmail.com
       </a>
     </div>
@@ -67,20 +71,20 @@
         <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div id="hero-copy-block" class="lg:col-span-6">
             <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#1d4ed8]">
-              Calgary, AB — Efficiency = $/Time
+              Calgary, AB — Efficiency = $/Hour
             </p>
             <h1 class="font-serif-display mt-4 text-5xl font-normal tracking-[-0.02em] text-[#111315] sm:text-6xl lg:leading-[1.03]">
               If you're doing it <em class="italic text-[#1d4ed8]">twice</em>, automate it.
             </h1>
             <p class="mt-5 text-base leading-relaxed text-[#52565e]">
-              I'm Andy. As a solo operator running a mobile service business, I got tired of losing hours to repetitive busywork. So I started building the fixes myself—lightweight software, AI workflows, and 3D-printed shop setups—all aimed at one thing: increasing my <strong class="font-medium text-[#111315]">$/time</strong>. This site is where I share how I approach efficiency, the small tools and STLs I've built, and how I can help you cut the manual work out of your day.
+              I'm Andy. As a solo operator running a mobile service business, I got tired of losing hours to repetitive busywork. So I started building the fixes myself—lightweight software, AI workflows, and 3D-printed shop setups—all aimed at one thing: increasing my <strong class="font-medium text-[#111315]">$/Hour</strong>. This site is where I share how I approach efficiency, the small tools and STLs I've built, and how I can help you cut the manual work out of your day.
             </p>
             <div class="mt-8 flex flex-wrap gap-3">
               <a href="about.html" class="bg-[#111315] px-5 py-3 font-mono-tech text-xs uppercase tracking-wider text-[#f4f4f1] hover:bg-[#1d4ed8] transition-colors">
                 How I Think -&gt;
               </a>
               <a href="#calculator" class="border border-[#111315] px-5 py-3 font-mono-tech text-xs uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#f4f4f1] transition-colors">
-                $/Time Calculator
+                $/Hour Calculator
               </a>
             </div>
           </div>
@@ -100,7 +104,7 @@
 
       <div class="ticker-wrap rule-t overflow-hidden bg-[#eaeae5] py-2.5">
         <div class="ticker-track font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#52565e]">
-          <span class="px-6">EFFICIENCY = $/TIME</span>
+          <span class="px-6">EFFICIENCY = $/Hour</span>
           <span class="px-6 text-[#1d4ed8]">///</span>
           <span class="px-6">DISTANCE IS DEAD TIME</span>
           <span class="px-6 text-[#1d4ed8]">///</span>
@@ -108,7 +112,7 @@
           <span class="px-6 text-[#1d4ed8]">///</span>
           <span class="px-6">FOR SOLO OPERATORS &amp; BUILDERS</span>
           <span class="px-6 text-[#1d4ed8]">///</span>
-          <span class="px-6">EFFICIENCY = $/TIME</span>
+          <span class="px-6">EFFICIENCY = $/Hour</span>
           <span class="px-6 text-[#1d4ed8]">///</span>
           <span class="px-6">DISTANCE IS DEAD TIME</span>
           <span class="px-6 text-[#1d4ed8]">///</span>
@@ -135,7 +139,7 @@
 
         <div class="mt-8 grid gap-8 md:grid-cols-3">
           <div class="reveal">
-            <span class="font-mono-tech text-xs font-medium text-[#1d4ed8]">01 // $/TIME</span>
+            <span class="font-mono-tech text-xs font-medium text-[#1d4ed8]">01 // $/Hour</span>
             <h3 class="mt-2.5 text-base font-semibold text-[#111315]">Protect Your Effective Rate</h3>
             <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
               Busywork feels productive until you divide revenue by the hours it actually took. Eliminating wasted motion is the fastest raise you can give yourself.
@@ -167,13 +171,13 @@
             &ldquo;Busywork feels productive until you divide your revenue by the hours it actually took. Eliminating friction is the fastest raise you can give yourself.&rdquo;
           </p>
           <footer class="mt-5 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#52565e]">
-            &mdash; On Protecting $/Time
+            &mdash; On Protecting $/Hour
           </footer>
         </blockquote>
       </div>
     </section>
 
-    <!-- 4. Interactive $/Time Friction Calculator -->
+    <!-- 4. Interactive $/Hour Friction Calculator -->
     <section id="calculator" class="rule-b bg-[#eaeae5]/60">
       <div class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
         <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
@@ -190,7 +194,7 @@
           <div class="lg:col-span-7 reveal">
             <div class="border border-[#111315]/20 bg-[#f4f4f1] p-6 sm:p-8">
               <div class="flex items-center justify-between rule-b pb-3 font-mono-tech text-[11px]">
-                <span class="uppercase tracking-wider text-[#111315]">$/Time Leverage Calculator</span>
+                <span class="uppercase tracking-wider text-[#111315]">$/Hour Leverage Calculator</span>
                 <span class="text-[#1d4ed8]">INTERACTIVE</span>
               </div>
 
@@ -218,7 +222,7 @@
                   <div id="hours-out" class="font-serif-display mt-1 text-3xl text-[#111315] sm:text-4xl">83.3 hrs</div>
                 </div>
                 <div>
-                  <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#52565e]">Annual $/Time upside</div>
+                  <div class="font-mono-tech text-[10px] uppercase tracking-wider text-[#52565e]">Annual $/Hour upside</div>
                   <div id="money-out" class="font-serif-display mt-1 text-3xl text-[#1d4ed8] sm:text-4xl">$8,333</div>
                 </div>
               </div>
@@ -306,7 +310,7 @@
           <div class="md:col-span-8">
             <p class="font-mono-tech text-[11px] uppercase tracking-[0.18em] text-[#60a5fa]">04 / WORK WITH ME</p>
             <h2 class="font-serif-display mt-3 text-3xl font-normal tracking-tight sm:text-4xl">
-              Have a repetitive bottleneck eating your <em class="italic">$/time</em>?
+              Have a repetitive bottleneck eating your <em class="italic">$/Hour</em>?
             </h2>
             <p class="mt-3 max-w-xl text-sm leading-relaxed text-[#9ca3af]">
               If you're a solo operator or small-business owner doing the same manual task twice, send me a note. Happy to talk automation or help untangle a messy workflow.

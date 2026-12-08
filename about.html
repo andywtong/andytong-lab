@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>How I Think: Efficiency = $/Time — Andy Tong</title>
+  <title>How I Think: Efficiency = $/Hour — Andy Tong</title>
   <meta name="description" content="Andy Tong's operating philosophy for solo operators and small businesses: eliminate repetitive busywork, protect your effective hourly rate, and automate anything you do twice." />
   <link rel="canonical" href="https://andytong.ca/about.html" />
-  <meta property="og:title" content="How I Think: Efficiency = $/Time — Andy Tong" />
-  <meta property="og:description" content="Why solo operators should measure friction in $/time and automate repeatable work." />
+  <meta property="og:title" content="How I Think: Efficiency = $/Hour — Andy Tong" />
+  <meta property="og:description" content="Why solo operators should measure friction in $/Hour and automate repeatable work." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://andytong.ca/about.html" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "How I Think: Efficiency = $/Time",
+    "name": "How I Think: Efficiency = $/Hour",
     "url": "https://andytong.ca/about.html",
     "author": { "@type": "Person", "name": "Andy Tong" }
   }
@@ -24,22 +24,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="site-nav.js" defer></script>
 </head>
 <body>
   <div id="scroll-progress"></div>
 
-  <header class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
-      <a href="index.html" class="font-brand-word inline-block origin-left text-[26px] text-[#111315]" style="transform: scaleY(1.1);">
+  <header class="site-nav-header">
+    <div class="site-nav-inner">
+      <a href="index.html" class="font-brand-word site-nav-brand">
         andytong
       </a>
-      <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]">
-        <a href="about.html" class="text-[#111315] font-medium">How I Think</a>
-        <a href="3d-printing.html" class="hover:text-[#111315] transition-colors">3D Printing</a>
-        <a href="automation.html" class="hover:text-[#111315] transition-colors">Automation</a>
-        <a href="index.html#contact" class="hover:text-[#111315] transition-colors">Contact</a>
+      <button class="site-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav-menu">
+        <span class="site-nav-icon" aria-hidden="true"><span class="site-nav-bar"></span><span class="site-nav-bar"></span><span class="site-nav-bar"></span></span>
+      </button>
+      <nav id="site-nav-menu" class="site-nav-links" aria-label="Main navigation">
+        <a href="about.html" aria-current="page">How I Think</a>
+        <a href="3d-printing.html">3D Printing</a>
+        <a href="automation.html">Automation</a>
+        <a href="index.html#contact">Contact</a>
       </nav>
-      <a href="mailto:andywtong@gmail.com" class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1d4ed8] hover:underline">
+      <a href="mailto:andywtong@gmail.com" class="site-nav-email">
         andywtong@gmail.com
       </a>
     </div>
@@ -48,7 +52,7 @@
   <main class="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
     <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#1d4ed8]">01 / PHILOSOPHY</p>
     <h1 class="font-serif-display mt-4 text-4xl font-normal tracking-tight text-[#111315] sm:text-5xl">
-      Efficiency = <em class="italic text-[#1d4ed8]">$/Time</em>.
+      Efficiency = <em class="italic text-[#1d4ed8]">$/Hour</em>.
     </h1>
     <p class="mt-6 text-base leading-relaxed text-[#52565e] sm:text-lg">
       When you run a solo service business out of a van, there's no team to absorb wasted motion. Every extra trip around the vehicle for a tool, every manual calendar entry, and every spreadsheet you update by hand comes directly out of your effective hourly rate.
@@ -56,7 +60,7 @@
 
     <div class="mt-12 space-y-10 rule-t pt-10">
       <div>
-        <span class="font-mono-tech text-xs text-[#1d4ed8]">01 // PROTECT $/TIME</span>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">01 // PROTECT $/Hour</span>
         <h2 class="mt-2 text-xl font-semibold text-[#111315]">Distance is dead time</h2>
         <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
           Whether it's physical layout in a mobile workshop or clicks inside a browser, eliminating unnecessary movement is the highest-ROI fix available to a one-person operation.
