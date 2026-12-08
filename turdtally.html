@@ -38,6 +38,9 @@
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
+    .site-header { border-bottom: 1px solid rgba(17, 19, 21, 0.12); }
+    .site-header .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
     @keyframes pulse-gentle {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.88; transform: scale(1.02); }
@@ -47,8 +50,25 @@
 </head>
 <body class="bg-[#0b1120] text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-900 pb-16">
 
+  <header class="site-header sticky top-0 z-50 bg-[#f4f4f1]/90 backdrop-blur-md">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
+      <a href="index.html" class="font-mono-tech text-xs font-medium uppercase tracking-[0.16em] text-[#111315]">
+        ANDY TONG <span class="text-[#848994]">/ YYC</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]" aria-label="Main navigation">
+        <a href="about.html" class="hover:text-[#111315] transition-colors">How I Think</a>
+        <a href="3d-printing.html" class="hover:text-[#111315] transition-colors">3D Printing</a>
+        <a href="automation.html" class="hover:text-[#111315] transition-colors">Automation</a>
+        <a href="index.html#contact" class="hover:text-[#111315] transition-colors">Contact</a>
+      </nav>
+      <a href="mailto:andywtong@gmail.com" class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1d4ed8] hover:underline">
+        andywtong@gmail.com
+      </a>
+    </div>
+  </header>
+
   <!-- ================= STICKY TOP HUD ================= -->
-  <div id="stickyHud" class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-xl py-2 px-4 transition-all">
+  <div id="stickyHud" class="sticky top-14 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-xl py-2 px-4 transition-all">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span class="text-2xl">🧻</span>
@@ -71,13 +91,6 @@
           <span id="hudPoints" class="text-amber-400 font-bold ml-1">0</span>
         </div>
       </div>
-
-      <nav aria-label="Page navigation" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-300">
-        <a href="index.html" class="hover:text-amber-300">Lab Home</a>
-        <a href="ornament_generator.html" class="hover:text-amber-300">Ornament Generator</a>
-        <a href="cycleandsip.html" class="hover:text-amber-300">Cycle &amp; Sip</a>
-        <a href="turdtally" aria-current="page" class="text-amber-300">TurdTally</a>
-      </nav>
 
       <!-- Quick Toggle Action Button -->
       <div class="flex items-center gap-2">
@@ -227,9 +240,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-xl font-display font-bold text-white">🛋️ Throne Reading Lounge</h2>
-            <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/40">● Live Open Wire</span>
+            <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/40">● Live Publisher Feeds</span>
           </div>
-          <p class="text-xs text-slate-400">Live, unabridged human journalism retrieved dynamically via open press APIs. Zero AI filler, zero paywalls.</p>
+            <p class="text-xs text-slate-400">Recent stories from established publishers. Custom topics search matching publisher feeds.</p>
         </div>
 
         <!-- Controls: Refresh & Topic Customizer -->
@@ -252,7 +265,7 @@
       <!-- Loading State Indicator -->
       <div id="articlesLoading" class="hidden py-12 text-center space-y-3">
         <div class="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-        <p class="text-xs text-slate-400 font-mono">Fetching full dispatches from live human press wires...</p>
+        <p class="text-xs text-slate-400 font-mono">Loading articles from publisher feeds...</p>
       </div>
 
       <!-- Articles Grid (3 Per Category) -->
@@ -324,7 +337,7 @@
 
   </main>
 
-  <!-- ================= UNABRIDGED IN-APP ARTICLE SANDBOX READER MODAL ================= -->
+  <!-- ================= IN-APP PUBLISHER ARTICLE READER MODAL ================= -->
   <div id="readerModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 hidden">
     <div class="bg-surface border border-slate-700 max-w-3xl w-full max-h-[92vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
       
@@ -332,7 +345,7 @@
       <div class="bg-slate-900 p-4 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 truncate">
           <span id="readerCategoryBadge" class="bg-amber-500/20 text-amber-300 text-xs font-bold px-2 py-0.5 rounded font-mono shrink-0">Tech</span>
-          <span id="readerProvenanceBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shrink-0">✓ Live Human Journalism</span>
+          <span id="readerProvenanceBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shrink-0">Publisher Article</span>
         </div>
 
         <!-- Dwell Timer & Points Bonus -->
@@ -347,36 +360,35 @@
         </button>
       </div>
 
-      <!-- Reader Scrollable Body (Entire Article) -->
+      <!-- Reader Scrollable Body (Publisher Page) -->
       <div id="readerScrollContent" class="p-6 sm:p-8 overflow-y-auto space-y-6 text-slate-300 text-sm sm:text-base leading-relaxed">
         <div class="space-y-2">
           <h2 id="readerTitle" class="text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight leading-snug"></h2>
           <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400 font-mono border-b border-slate-800 pb-4">
-            <span id="readerAuthor" class="text-slate-300 font-medium">By Human Reporter</span>
+            <span id="readerAuthor" class="text-slate-300 font-medium">Byline not provided</span>
             <span>•</span>
-            <span id="readerSourceOrg" class="text-amber-400 font-semibold">Wikinews Open Wire</span>
+            <span id="readerSourceOrg" class="text-amber-400 font-semibold">Publisher</span>
             <span>•</span>
-            <span id="readerTimestamp">Live Dispatch</span>
+            <span id="readerTimestamp">Publication date unavailable</span>
             <span>•</span>
-            <span id="readerReadTime">Full Unabridged Text</span>
+            <span id="readerReadTime">Publisher article</span>
           </div>
         </div>
 
-        <!-- Article Body Paragraphs -->
-        <div id="readerBodyText" class="space-y-5 text-slate-200 font-sans leading-relaxed tracking-normal">
-          <!-- Full article paragraphs dynamically injected here -->
-        </div>
+        <section class="rounded-xl border border-slate-700 bg-slate-900/70 p-5 sm:p-6 space-y-4">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Publisher Preview</div>
+          <p id="readerExcerptText" class="text-base leading-relaxed text-slate-200"></p>
+          <a id="readerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-400 transition">
+            Read full story on publisher site <span aria-hidden="true">↗</span>
+          </a>
+        </section>
 
         <!-- Attribution Box -->
         <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 text-xs text-slate-400 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold uppercase tracking-wider text-[10px] text-amber-400">Journalistic Reference &amp; Verified Public Archive</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">100% Non-AI</span>
+            <span class="font-bold uppercase tracking-wider text-[10px] text-amber-400">Publisher Attribution</span>
           </div>
-          <div class="text-[11px] text-slate-300">
-            Source Link: <a id="readerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:underline break-all font-mono">Original Public Record</a>
-          </div>
-          <p class="text-[10px] text-slate-500">Unabridged story loaded live via open public journalism APIs. Points accumulate continuously while open during an active mission.</p>
+          <p class="text-[10px] text-slate-500">This preview comes from the publisher's RSS feed. Reading points accumulate while the reader is open during an active mission.</p>
         </div>
       </div>
 
@@ -584,6 +596,14 @@
       'Tech', 'Finance', 'Science', 'World News', 'History',
       'AI & Startups', 'Gaming', 'Sports', 'Pop Culture', 'Weird News'
     ];
+    const savedCategories = JSON.parse(localStorage.getItem('tt_all_categories') || 'null');
+    const savedFavorites = JSON.parse(localStorage.getItem('tt_favorite_categories') || 'null');
+    const initialCategories = Array.isArray(savedCategories) ? savedCategories : [...DEFAULT_TOPICS];
+    const initialFavorites = Array.isArray(savedFavorites)
+      ? savedFavorites
+      : ['Tech', 'Finance', 'Science', 'World News', 'History'];
+    const savedActiveCategory = localStorage.getItem('tt_active_category');
+    const initialActiveCategory = initialCategories.includes(savedActiveCategory) ? savedActiveCategory : 'Tech';
 
     const state = {
       throneName: localStorage.getItem('tt_throne_name') || 'PlungerPat_' + Math.floor(100 + Math.random() * 900),
@@ -601,9 +621,9 @@
       readingPoints: 0,
 
       // Reading Lounge
-      activeCategory: 'Tech',
-      favoriteCategories: JSON.parse(localStorage.getItem('tt_favorite_categories') || 'null') || ['Tech', 'Finance', 'Science', 'World News', 'History'],
-      allCategories: JSON.parse(localStorage.getItem('tt_all_categories') || 'null') || [...DEFAULT_TOPICS],
+      activeCategory: initialActiveCategory,
+      favoriteCategories: initialFavorites,
+      allCategories: initialCategories,
       
       categoryArticles: {},
       isFetchingArticles: false,
@@ -621,147 +641,190 @@
       totalFlushes: safeClampNumber(localStorage.getItem('tt_total_flushes'), 0, 1000000, 0)
     };
 
+    if (!state.favoriteCategories.includes(state.activeCategory)) {
+      if (state.favoriteCategories.length >= 5) state.favoriteCategories.shift();
+      state.favoriteCategories.push(state.activeCategory);
+      localStorage.setItem('tt_favorite_categories', JSON.stringify(state.favoriteCategories));
+    }
+
     /* ----------------------------------------------------
-       4. TRUE LIVE JOURNALISM API ENGINE (NO HARDCODED STORIES)
-       - Uses Wikinews Open Journalism & MediaWiki Action API (CORS enabled, No Key)
-       - Hacker News Algorithmic Engineering API
-       - Zero synthetic fallback text: Real human-reported articles with actual sources
+       4. LIVE PUBLISHER RSS FEEDS
+       The feed parser returns publisher headlines, bylines, dates, and excerpts.
+       Full article text is never copied into the lounge.
     ---------------------------------------------------- */
-    
-    // Category mapping for live Wikinews Category endpoints
-    const CATEGORY_MAP = {
-      'Tech': 'Technology_and_the_Internet',
-      'Finance': 'Economy_and_business',
-      'Science': 'Science_and_technology',
-      'World News': 'Politics_and_conflicts',
-      'History': 'Obituaries_and_memorials',
-      'AI & Startups': 'Technology_and_the_Internet',
-      'Gaming': 'Video_games',
-      'Sports': 'Sports',
-      'Pop Culture': 'Culture_and_entertainment',
-      'Weird News': 'Oddities'
+    const CATEGORY_FEEDS = {
+      'Tech': { url: 'https://feeds.arstechnica.com/arstechnica/index', publisher: 'Ars Technica' },
+      'Finance': { url: 'https://feeds.npr.org/1017/rss.xml', publisher: 'NPR Economy' },
+      'Science': { url: 'https://www.nasa.gov/news-release/feed/', publisher: 'NASA' },
+      'World News': { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', publisher: 'BBC News' },
+      'History': { url: 'https://www.smithsonianmag.com/rss/history/', publisher: 'Smithsonian Magazine' },
+      'AI & Startups': { url: 'https://techcrunch.com/feed/', publisher: 'TechCrunch' },
+      'Gaming': { url: 'https://feeds.arstechnica.com/arstechnica/index', publisher: 'Ars Technica' },
+      'Sports': { url: 'https://feeds.bbci.co.uk/sport/rss.xml', publisher: 'BBC Sport' },
+      'Pop Culture': { url: 'https://feeds.npr.org/1039/rss.xml', publisher: 'NPR Music' },
+      'Weird News': { url: 'https://www.atlasobscura.com/feeds/latest', publisher: 'Atlas Obscura' },
+      'Cycling Weekly': { url: 'https://www.cyclingweekly.com/feed', publisher: 'Cycling Weekly' },
+      'Cyclingnews': { url: 'https://www.cyclingnews.com/feeds.xml', publisher: 'Cyclingnews' },
+      'BBC Cycling': { url: 'https://feeds.bbci.co.uk/sport/cycling/rss.xml', publisher: 'BBC Sport Cycling' }
     };
 
-    // Tracks pagination/refresh offsets to ensure DIFFERENT stories load on each click
-    const categoryOffsets = {};
+    const publisherFeedCache = new Map();
+    const feedCacheDuration = 10 * 60 * 1000;
+    let articleRequestId = 0;
 
-    async function fetchFullArticleText(pageId) {
-      try {
-        const res = await fetch(`https://en.wikinews.org/w/api.php?action=query&prop=extracts&pageids=${pageId}&explaintext=1&format=json&origin=*`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const page = data?.query?.pages?.[pageId];
-        if (!page || !page.extract) return null;
+    function cleanFeedText(value) {
+      const documentFragment = new DOMParser().parseFromString(String(value || ''), 'text/html');
+      return (documentFragment.body.textContent || '').replace(/\s+/g, ' ').trim();
+    }
 
-        // Split text by paragraphs and filter out navigational wikinews headers
-        const rawParas = page.extract.split('\n');
-        const cleanParas = rawParas
-          .map(p => p.trim())
-          .filter(p => p.length > 50 && !p.startsWith('==') && !p.includes('Have an opinion') && !p.includes('Share this:'));
+    function formatArticleDate(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'Publication date unavailable';
+      return new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(date);
+    }
 
-        return cleanParas.length >= 2 ? cleanParas : null;
-      } catch (err) {
-        return null;
+    function getCustomTopicFeeds(topic) {
+      const value = topic.toLowerCase();
+      if (/cycling|cyclist|bicycl|\bbike\b/.test(value)) {
+        return [CATEGORY_FEEDS['Cycling Weekly'], CATEGORY_FEEDS.Cyclingnews, CATEGORY_FEEDS['BBC Cycling']];
       }
+      if (/history|archaeology|ancient|heritage|museum|artifact/.test(value)) {
+        return [CATEGORY_FEEDS['History'], CATEGORY_FEEDS['Weird News']];
+      }
+      if (/sport|football|soccer|hockey|basketball|baseball/.test(value)) {
+        return [CATEGORY_FEEDS.Sports];
+      }
+      if (/music|film|movie|celebrity|culture|pop/.test(value)) {
+        return [CATEGORY_FEEDS['Pop Culture']];
+      }
+      if (/finance|financial|econom|market|business|bank|stock|job|money|crypto/.test(value)) {
+        return [CATEGORY_FEEDS.Finance, CATEGORY_FEEDS['AI & Startups']];
+      }
+      if (/tech|ai|startup|software|gaming|game|cyber|computer|robot/.test(value)) {
+        return [CATEGORY_FEEDS.Tech, CATEGORY_FEEDS['AI & Startups']];
+      }
+      if (/science|space|climate|health|biology|physics|quantum|environment|nature/.test(value)) {
+        return [CATEGORY_FEEDS.Science, CATEGORY_FEEDS.Tech];
+      }
+      if (/weird|odd|strange|unusual|curios/.test(value)) {
+        return [CATEGORY_FEEDS['Weird News'], CATEGORY_FEEDS['World News']];
+      }
+      return [CATEGORY_FEEDS['World News'], CATEGORY_FEEDS.Tech, CATEGORY_FEEDS['AI & Startups']];
+    }
+
+    function matchesCustomTopic(article, topic) {
+      const ignoredTerms = new Set(['and', 'for', 'the', 'with', 'news', 'about']);
+      const terms = topic.toLowerCase().split(/[^a-z0-9]+/).filter(term => term.length > 2 && !ignoredTerms.has(term));
+      if (!terms.length) return true;
+
+      const articleText = [article.title, article.description, ...(article.categories || [])]
+        .join(' ')
+        .toLowerCase();
+      const matchedTerms = terms.filter(term => articleText.includes(term) || (term.endsWith('s') && articleText.includes(term.slice(0, -1))));
+      return matchedTerms.length >= Math.min(terms.length, 2);
+    }
+
+    async function fetchPublisherFeed(feed, forceRefresh) {
+      const cached = publisherFeedCache.get(feed.url);
+      if (!forceRefresh && cached && Date.now() - cached.fetchedAt < feedCacheDuration) return cached;
+
+      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.url)}`;
+      const response = await fetch(apiUrl);
+      if (!response.ok) throw new Error(`Feed request failed (${response.status})`);
+
+      const data = await response.json();
+      if (data.status !== 'ok') throw new Error(data.message || 'Feed parser returned an error');
+
+      const result = {
+        publisher: cleanFeedText(data.feed?.title) || feed.publisher,
+        items: data.items || [],
+        fetchedAt: Date.now()
+      };
+      publisherFeedCache.set(feed.url, result);
+      return result;
     }
 
     async function loadCategoryArticles(category, forceRefresh = false) {
-      if (!categoryOffsets[category]) categoryOffsets[category] = 0;
-      if (forceRefresh) {
-        categoryOffsets[category] = (categoryOffsets[category] + 3) % 45;
+      const requestId = ++articleRequestId;
+      if (!forceRefresh && Array.isArray(state.categoryArticles[category])) {
+        state.isFetchingArticles = false;
+        document.getElementById('articlesLoading').classList.add('hidden');
+        document.getElementById('refreshBtn').disabled = false;
+        renderArticles(state.categoryArticles[category]);
+        return;
       }
+
+      const isCustomTopic = !CATEGORY_FEEDS[category];
+      const feeds = isCustomTopic ? getCustomTopicFeeds(category) : [CATEGORY_FEEDS[category]];
 
       state.isFetchingArticles = true;
       const grid = document.getElementById('articlesGrid');
       const loading = document.getElementById('articlesLoading');
+      const refreshButton = document.getElementById('refreshBtn');
       grid.innerHTML = '';
       loading.classList.remove('hidden');
+      if (refreshButton) refreshButton.disabled = true;
 
       let articles = [];
-      const wikiCategory = CATEGORY_MAP[category] || 'Published';
-      const offset = categoryOffsets[category];
-
+      let message = '';
       try {
-        // Query live articles from human reporters on Wikinews
-        const listUrl = `https://en.wikinews.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:${wikiCategory}&cmlimit=12&cmnamespace=0&cmsort=timestamp&cmdir=desc&format=json&origin=*`;
-        const listRes = await fetch(listUrl);
-        
-        if (listRes.ok) {
-          const listData = await listRes.json();
-          const members = listData?.query?.categorymembers || [];
+        const feedResults = await Promise.allSettled(feeds.map(feed => fetchPublisherFeed(feed, forceRefresh)));
+        const availableFeeds = feedResults.filter(result => result.status === 'fulfilled').map(result => result.value);
+        if (!availableFeeds.length) throw new Error('All selected publisher feeds failed');
 
-          // Shift through the members using the dynamic offset so it changes on every refresh
-          const candidates = [...members.slice(offset), ...members.slice(0, offset)];
+        const seenLinks = new Set();
+        articles = availableFeeds.flatMap(result => result.items.map(item => ({ item, publisher: result.publisher })))
+          .filter(({ item }) => item.title && item.link && /^https?:\/\//i.test(item.link))
+          .filter(({ item }) => !isCustomTopic || matchesCustomTopic(item, category))
+          .filter(({ item }) => {
+            if (seenLinks.has(item.link)) return false;
+            seenLinks.add(item.link);
+            return true;
+          })
+          .map(({ item, publisher }) => ({
+            id: item.guid || item.link,
+            category,
+            title: cleanFeedText(item.title),
+            author: cleanFeedText(item.author),
+            sourceOrg: publisher,
+            sourceUrl: item.link,
+            timestamp: formatArticleDate(item.pubDate),
+            publishedAt: Date.parse(item.pubDate) || 0,
+            summary: cleanFeedText(item.description).slice(0, 420),
+            categories: item.categories || []
+          }))
+          .sort((left, right) => right.publishedAt - left.publishedAt)
+          .slice(0, 3);
 
-          for (const member of candidates) {
-            if (articles.length >= 3) break;
-            const paragraphs = await fetchFullArticleText(member.pageid);
-            if (paragraphs && paragraphs.length >= 2) {
-              articles.push({
-                id: `wn_${member.pageid}_${Date.now()}_${articles.length}`,
-                category: category,
-                title: member.title,
-                author: 'Wikinews Staff Reporter & Field Correspondents',
-                sourceOrg: 'Wikinews Open Press Bureau',
-                sourceUrl: `https://en.wikinews.org/wiki/${encodeURIComponent(member.title.replace(/ /g, '_'))}`,
-                isAi: false,
-                readTime: `${Math.max(3, Math.ceil(paragraphs.join(' ').split(' ').length / 180))} min read`,
-                timestamp: 'Verified Live Human Report',
-                summary: paragraphs[0].substring(0, 200) + '...',
-                body: paragraphs
-              });
-            }
-          }
+        if (!articles.length) {
+          message = isCustomTopic
+            ? `No recent publisher stories matched "${category}". Try broader search terms or refresh later.`
+            : 'No recent articles were returned by this publisher feed. Try refreshing later.';
         }
-
-        // Secondary fallback to live Wikipedia Current Knowledge Engine if category had few recent updates
-        if (articles.length < 3) {
-          const wikiSearchOffset = (offset + Math.floor(Math.random() * 5));
-          const searchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(category)}&gsrlimit=6&gsroffset=${wikiSearchOffset}&prop=extracts&explaintext=1&exchars=3500&format=json&origin=*`);
-          if (searchRes.ok) {
-            const searchData = await searchRes.json();
-            const pages = Object.values(searchData?.query?.pages || {});
-            for (const pg of pages) {
-              if (articles.length >= 3) break;
-              if (pg.extract && pg.extract.length > 350) {
-                const paras = pg.extract.split('\n').map(p => p.trim()).filter(p => p.length > 60 && !p.startsWith('=='));
-                if (paras.length >= 2) {
-                  articles.push({
-                    id: `wiki_${pg.pageid}_${Date.now()}`,
-                    category: category,
-                    title: pg.title,
-                    author: 'Wikimedia Verified Research Contributors',
-                    sourceOrg: 'Wikimedia Open Archives',
-                    sourceUrl: `https://en.wikipedia.org/?curid=${pg.pageid}`,
-                    isAi: false,
-                    readTime: '4 min complete read',
-                    timestamp: 'Public Record',
-                    summary: paras[0].substring(0, 190) + '...',
-                    body: paras
-                  });
-                }
-              }
-            }
-          }
-        }
-      } catch (err) {
-        console.error('Live article fetch error:', err);
+        else state.categoryArticles[category] = articles;
+      } catch (error) {
+        console.error('Publisher feed fetch error:', error);
+        message = 'Unable to load publisher feeds right now. Try refreshing in a moment.';
       }
 
-      state.categoryArticles[category] = articles.slice(0, 3);
+      if (articleRequestId !== requestId || state.activeCategory !== category) return;
       state.isFetchingArticles = false;
       loading.classList.add('hidden');
-      renderArticles(state.categoryArticles[category]);
+      if (refreshButton) refreshButton.disabled = false;
+      renderArticles(articles, message);
     }
 
-    function renderArticles(articles) {
+    function renderArticles(articles, emptyMessage = '') {
       const grid = document.getElementById('articlesGrid');
       grid.innerHTML = '';
 
       if (!articles || articles.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full py-8 text-center text-slate-400 font-mono text-xs">
-            Unable to connect to live open press wire. Click "Refresh Stories" to retry.
+            ${escapeHTML(emptyMessage || 'No articles are available for this topic right now. Click "Refresh Stories" to retry.')}
           </div>
         `;
         return;
@@ -771,28 +834,30 @@
         const card = document.createElement('div');
         card.className = 'bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 hover:border-amber-500/40 rounded-2xl p-5 flex flex-col justify-between transition-all duration-200 shadow-md group cursor-pointer';
         card.onclick = () => openReaderModal(art);
+        const byline = art.author ? `By ${art.author}` : 'Byline not provided';
+          const excerpt = art.summary || 'The publisher did not provide an excerpt in this feed.';
 
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2 mb-2">
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">${escapeHTML(art.category)}</span>
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">✓ Human-Reported</span>
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">Publisher RSS</span>
             </div>
             <h4 class="font-display font-bold text-sm text-white group-hover:text-amber-300 transition-colors line-clamp-2 mb-2 leading-snug">
               ${escapeHTML(art.title)}
             </h4>
             <p class="text-xs text-slate-400 line-clamp-3 leading-relaxed mb-4">
-              ${escapeHTML(art.summary)}
+              ${escapeHTML(excerpt)}
             </p>
           </div>
 
           <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
             <div class="truncate max-w-[160px]">
-              <span class="text-[11px] font-mono text-slate-300 block truncate font-medium">${escapeHTML(art.author)}</span>
+              <span class="text-[11px] font-mono text-slate-300 block truncate font-medium">${escapeHTML(byline)}</span>
               <span class="text-[10px] text-slate-500 block truncate">${escapeHTML(art.sourceOrg)}</span>
             </div>
             <span class="text-amber-400 font-bold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1 shrink-0">
-              Read Entire Report &rarr;
+              View Excerpt &rarr;
             </span>
           </div>
         `;
@@ -811,7 +876,7 @@
     }
 
     /* ----------------------------------------------------
-       5. UNABRIDGED IN-APP READING MODAL WITH ATTRIBUTION
+      5. PUBLISHER EXCERPT READER WITH ATTRIBUTION
     ---------------------------------------------------- */
     function updateReaderCountdownUI() {
       const countdownEl = document.getElementById('readerCountdown');
@@ -848,25 +913,17 @@
 
       document.getElementById('readerCategoryBadge').textContent = article.category;
       document.getElementById('readerTitle').textContent = article.title;
-      document.getElementById('readerAuthor').textContent = `By ${article.author}`;
+      document.getElementById('readerAuthor').textContent = article.author ? `By ${article.author}` : 'Byline not provided';
       document.getElementById('readerSourceOrg').textContent = article.sourceOrg;
-      document.getElementById('readerReadTime').textContent = article.readTime;
+      document.getElementById('readerReadTime').textContent = 'Publisher-provided excerpt';
       document.getElementById('readerTimestamp').textContent = article.timestamp;
+      document.getElementById('readerProvenanceBadge').textContent = 'Publisher RSS';
 
-      // Link to original news record
       const linkEl = document.getElementById('readerExternalLink');
       linkEl.href = article.sourceUrl || '#';
-      linkEl.textContent = `${article.sourceOrg} — ${article.sourceUrl || 'Public Archive'}`;
+      linkEl.textContent = `${article.sourceOrg} — Open original article`;
 
-      // Full body paragraphs
-      const bodyContainer = document.getElementById('readerBodyText');
-      bodyContainer.innerHTML = '';
-      article.body.forEach(para => {
-        const p = document.createElement('p');
-        p.className = 'leading-relaxed text-slate-200';
-        p.textContent = para;
-        bodyContainer.appendChild(p);
-      });
+      document.getElementById('readerExcerptText').textContent = article.summary || 'The publisher did not provide an excerpt in its feed.';
 
       updateReaderCountdownUI();
       document.getElementById('readerModal').classList.remove('hidden');
@@ -1014,18 +1071,23 @@
     function addCustomCategory() {
       const input = document.getElementById('customTopicInput');
       if (!input) return;
-      const val = input.value.trim();
+      const val = input.value.trim().slice(0, 30);
       if (!val) return;
       if (!state.allCategories.includes(val)) {
         state.allCategories.push(val);
-        localStorage.setItem('tt_all_categories', JSON.stringify(state.allCategories));
-        if (state.favoriteCategories.length < 5) {
-          state.favoriteCategories.push(val);
-          localStorage.setItem('tt_favorite_categories', JSON.stringify(state.favoriteCategories));
-        }
       }
+      if (!state.favoriteCategories.includes(val)) {
+        if (state.favoriteCategories.length >= 5) state.favoriteCategories.shift();
+        state.favoriteCategories.push(val);
+      }
+      state.activeCategory = val;
+      localStorage.setItem('tt_all_categories', JSON.stringify(state.allCategories));
+      localStorage.setItem('tt_favorite_categories', JSON.stringify(state.favoriteCategories));
+      localStorage.setItem('tt_active_category', val);
       input.value = '';
-      openCategoryCustomizerModal();
+      document.getElementById('categoryModal').classList.add('hidden');
+      renderCategoryTabs();
+      loadCategoryArticles(val, true);
     }
 
     function renderCategoryTabs() {
@@ -1047,6 +1109,7 @@
 
     function selectCategory(category) {
       state.activeCategory = category;
+      localStorage.setItem('tt_active_category', category);
       renderCategoryTabs();
       loadCategoryArticles(category, false);
     }
