@@ -1148,7 +1148,7 @@
 
       const triLines = [];
       for (let i = 0; i < tris.length; i += 3) {
-        triLines.push(`          <triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}"/>`);
+        triLines.push(`          <triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}" p1="${matPindex}"/>`);
       }
 
       return `    <object id="${objId}" type="model" pid="100" pindex="${matPindex}">
@@ -1236,7 +1236,8 @@ ${triLines.join("\n")}
 
       const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-  <metadata name="Application">Ornament Generator</metadata>
+  <metadata name="Application">BambuStudio-01.09.00.00</metadata>
+  <metadata name="BambuStudio:3mfVersion">1</metadata>
   <resources>
     <basematerials id="100">
       <base name="Ring_and_Offset_PLA" displaycolor="${state.colorBase.toUpperCase()}FF"/>

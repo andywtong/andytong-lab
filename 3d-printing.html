@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Printing &amp; Van Tool Pods (STLs) — Andy Tong</title>
+  <meta name="description" content="Functional 3D-printed shop mounts, dual-zone magnetic tool pods, and Ram ProMaster dash organizers printed in PETG and ASA on Bambu Lab H2S." />
+  <link rel="canonical" href="https://andytong.ca/3d-printing.html" />
+  <meta property="og:title" content="3D Printing &amp; Van Tool Pods — Andy Tong" />
+  <meta property="og:description" content="PETG and ASA tool holsters and Ram ProMaster organizers designed to eliminate wasted motion." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://andytong.ca/3d-printing.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "3D-Printed Van Tool Pods & Dash Organizers",
+    "author": { "@type": "Person", "name": "Andy Tong" },
+    "url": "https://andytong.ca/3d-printing.html",
+    "keywords": ["3D Printing", "STL", "PETG", "ASA", "Bambu Lab H2S", "Ram ProMaster", "Tool Organizers"]
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <header class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
+      <a href="index.html" class="font-mono-tech text-xs font-medium uppercase tracking-[0.16em] text-[#111315]">
+        ANDY TONG <span class="text-[#848994]">/ YYC</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]">
+        <a href="about.html" class="hover:text-[#111315] transition-colors">How I Think</a>
+        <a href="3d-printing.html" class="text-[#111315] font-medium">3D Printing</a>
+        <a href="automation.html" class="hover:text-[#111315] transition-colors">Automation</a>
+        <a href="index.html#contact" class="hover:text-[#111315] transition-colors">Contact</a>
+      </nav>
+      <a href="mailto:andywtong@gmail.com" class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1d4ed8] hover:underline">
+        andywtong@gmail.com
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-20">
+    <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#1d4ed8]">02 / 3D PRINTING &amp; STLs</p>
+    <h1 class="font-serif-display mt-4 text-4xl font-normal tracking-tight text-[#111315] sm:text-5xl">
+      Functional prints built for the van, not the shelf.
+    </h1>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-[#52565e]">
+      In a mobile shop, walking around the van for a 5mm hex key burns energy and drops your $/hour. I design and print modular PETG/ASA mounts to keep high-frequency tools right at arm's reach.
+    </p>
+
+    <div class="mt-8 overflow-hidden border border-[#111315]/15 bg-[#eaeae5]">
+      <img src="assets/tool_pods.jpg" alt="3D-printed magnetic tool pods and organizers" class="h-72 w-full object-cover sm:h-96" />
+    </div>
+
+    <div class="mt-12 grid gap-8 md:grid-cols-2 rule-t pt-10">
+      <div>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">PROJECT 01</span>
+        <h2 class="mt-2 text-xl font-semibold text-[#111315]">Dual-Zone Van Tool Pods</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
+          Front-end and rear-end tool holsters holding the essential 20% of tools (hex Y-wrenches, cable cutters, chain wear gauge, rotor fork) right at the non-drive side work zone.
+        </p>
+        <ul class="mt-4 space-y-1.5 font-mono-tech text-xs text-[#52565e]">
+          <li>- Material: PETG / ASA (heat-resistant for summer van interiors)</li>
+          <li>- Retention: 10x2mm N52 neodymium magnets + friction clips</li>
+          <li>- Mounting: M5 / M6 heat-set threaded inserts</li>
+        </ul>
+      </div>
+
+      <div>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">PROJECT 02</span>
+        <h2 class="mt-2 text-xl font-semibold text-[#111315]">Ram ProMaster Dash &amp; Shop Organizers</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
+          Custom-fitted dashboard trays, bin dividers, and shop tool mounts designed in TinkerCAD and sliced in OrcaSlicer across Bambu Lab H2S AMS Combo, CR-10 V3, and Ender 3.
+        </p>
+        <div class="mt-6 border border-[#111315]/15 bg-[#eaeae5] p-4 font-mono-tech text-xs text-[#52565e]">
+          STL PACKS: Link your Printables / MakerWorld URLs or direct `.stl` downloads here as you publish them.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('scroll-progress').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
+  </script>
+</body>
+</html>

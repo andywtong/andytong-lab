@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How I Think: Efficiency = $/Time — Andy Tong</title>
+  <meta name="description" content="Andy Tong's operating philosophy for solo operators and small businesses: eliminate repetitive busywork, protect your effective hourly rate, and automate anything you do twice." />
+  <link rel="canonical" href="https://andytong.ca/about.html" />
+  <meta property="og:title" content="How I Think: Efficiency = $/Time — Andy Tong" />
+  <meta property="og:description" content="Why solo operators should measure friction in $/time and automate repeatable work." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://andytong.ca/about.html" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": "How I Think: Efficiency = $/Time",
+    "url": "https://andytong.ca/about.html",
+    "author": { "@type": "Person", "name": "Andy Tong" }
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <header class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
+      <a href="index.html" class="font-mono-tech text-xs font-medium uppercase tracking-[0.16em] text-[#111315]">
+        ANDY TONG <span class="text-[#848994]">/ YYC</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]">
+        <a href="about.html" class="text-[#111315] font-medium">How I Think</a>
+        <a href="3d-printing.html" class="hover:text-[#111315] transition-colors">3D Printing</a>
+        <a href="automation.html" class="hover:text-[#111315] transition-colors">Automation</a>
+        <a href="index.html#contact" class="hover:text-[#111315] transition-colors">Contact</a>
+      </nav>
+      <a href="mailto:andywtong@gmail.com" class="font-mono-tech text-[11px] uppercase tracking-wider text-[#1d4ed8] hover:underline">
+        andywtong@gmail.com
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#1d4ed8]">01 / PHILOSOPHY</p>
+    <h1 class="font-serif-display mt-4 text-4xl font-normal tracking-tight text-[#111315] sm:text-5xl">
+      Efficiency = <em class="italic text-[#1d4ed8]">$/Time</em>.
+    </h1>
+    <p class="mt-6 text-base leading-relaxed text-[#52565e] sm:text-lg">
+      When you run a solo service business out of a van, there's no team to absorb wasted motion. Every extra trip around the vehicle for a tool, every manual calendar entry, and every spreadsheet you update by hand comes directly out of your effective hourly rate.
+    </p>
+
+    <div class="mt-12 space-y-10 rule-t pt-10">
+      <div>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">01 // PROTECT $/TIME</span>
+        <h2 class="mt-2 text-xl font-semibold text-[#111315]">Distance is dead time</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
+          Whether it's physical layout in a mobile workshop or clicks inside a browser, eliminating unnecessary movement is the highest-ROI fix available to a one-person operation.
+        </p>
+      </div>
+      <div>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">02 // REPEATABLES</span>
+        <h2 class="mt-2 text-xl font-semibold text-[#111315]">If you do it twice, automate it</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
+          Repeatable tasks don't require willpower—they require a script, a template, or a purpose-built fixture. Build the fix once and let it pay dividends every week after.
+        </p>
+      </div>
+      <div>
+        <span class="font-mono-tech text-xs text-[#1d4ed8]">03 // LIGHTWEIGHT TOOLS</span>
+        <h2 class="mt-2 text-xl font-semibold text-[#111315]">Keep the stack simple</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[#52565e]">
+          Static HTML, small Python scripts, Apps Script automations, and functional PETG/ASA prints. No bloated subscriptions or fragile complexity.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-14 rule-t pt-8 flex flex-wrap gap-4">
+      <a href="3d-printing.html" class="bg-[#111315] px-5 py-3 font-mono-tech text-xs uppercase tracking-wider text-[#f4f4f1] hover:bg-[#1d4ed8] transition-colors">
+        See 3D Printing &amp; Van Mounts -&gt;
+      </a>
+      <a href="automation.html" class="border border-[#111315] px-5 py-3 font-mono-tech text-xs uppercase tracking-wider text-[#111315] hover:bg-[#111315] hover:text-[#f4f4f1] transition-colors">
+        See Automation &amp; Web Tools -&gt;
+      </a>
+    </div>
+  </main>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('scroll-progress').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
+  </script>
+</body>
+</html>
