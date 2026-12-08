@@ -29,17 +29,24 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="selection:bg-[#1d4ed8] selection:text-[#f4f4f1]">
 
   <div id="scroll-progress"></div>
 
-  <header class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
+  <div id="intro-overlay" aria-hidden="true">
+    <div id="intro-media">
+      <img src="assets/hero_studio.jpg" alt="" />
+    </div>
+    <span id="intro-wordmark" class="font-brand-word">andytong</span>
+  </div>
+
+  <header id="site-header" class="rule-b sticky top-0 z-40 bg-[#f4f4f1]/90 backdrop-blur-md">
     <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-5 sm:px-8">
-      <a href="index.html" class="font-mono-tech text-xs font-medium uppercase tracking-[0.16em] text-[#111315]">
-        ANDY TONG <span class="text-[#848994]">/ YYC</span>
+      <a id="nav-brand-target" href="index.html" class="font-brand-word inline-block origin-left text-[26px] text-[#111315]" style="transform: scaleY(1.1);">
+        andytong
       </a>
       <nav class="hidden sm:flex items-center gap-7 font-mono-tech text-[11px] uppercase tracking-wider text-[#52565e]">
         <a href="about.html" class="hover:text-[#111315] transition-colors">How I Think</a>
@@ -58,8 +65,10 @@
     <section class="rule-b">
       <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
         <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
-          <div class="lg:col-span-6">
-            
+          <div id="hero-copy-block" class="lg:col-span-6">
+            <p class="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#1d4ed8]">
+              Calgary, AB — Efficiency = $/Time
+            </p>
             <h1 class="font-serif-display mt-4 text-5xl font-normal tracking-[-0.02em] text-[#111315] sm:text-6xl lg:leading-[1.03]">
               If you're doing it <em class="italic text-[#1d4ed8]">twice</em>, automate it.
             </h1>
@@ -77,8 +86,13 @@
           </div>
 
           <div class="lg:col-span-6">
-            <div class="overflow-hidden border border-[#111315]/15 bg-[#eaeae5]">
-              <img src="images/hero_studio.jpg" alt="Precision 3D-printed bracket, steel vernier caliper, and laptop on limestone" class="h-full w-full object-cover" />
+            <div id="hero-img-target" class="overflow-hidden border border-[#111315]/15 bg-[#eaeae5]">
+              <img src="assets/hero_studio.jpg" alt="Precision 3D-printed bracket, steel vernier caliper, and laptop on limestone" class="h-full w-full object-cover" />
+            </div>
+            <div class="mt-2 flex justify-end">
+              <button id="replay-intro-btn" type="button" class="font-mono-tech text-[10px] uppercase tracking-wider text-[#848994] hover:text-[#1d4ed8] transition-colors">
+                &#8634; Replay Intro
+              </button>
             </div>
           </div>
         </div>
@@ -321,15 +335,11 @@
   <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 hidden border border-[#111315] bg-[#f4f4f1] px-4 py-2.5 font-mono-tech text-xs text-[#111315]"></div>
 
   <script>
-    const scrollProgress = document.getElementById('scroll-progress');
-    function updateScrollProgress() {
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0;
-      scrollProgress.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-    }
-    window.addEventListener('scroll', updateScrollProgress, { passive: true });
-    window.addEventListener('resize', updateScrollProgress);
-    updateScrollProgress();
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('scroll-progress').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
 
     const minSlider = document.getElementById('min-slider');
     const rateSlider = document.getElementById('rate-slider');
@@ -388,6 +398,154 @@
       });
     }, { threshold: 0.1 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+  <script>
+    (function () {
+      const overlay = document.getElementById('intro-overlay');
+      const introMedia = document.getElementById('intro-media');
+      const introWord = document.getElementById('intro-wordmark');
+      const heroTarget = document.getElementById('hero-img-target');
+      const navTarget = document.getElementById('nav-brand-target');
+      const replayBtn = document.getElementById('replay-intro-btn');
+
+      if (!overlay || !introMedia || !introWord || !heroTarget || !navTarget) return;
+
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const introSessionKey = 'andytong-home-intro-played';
+      let introAlreadyPlayed = false;
+      try {
+        introAlreadyPlayed = sessionStorage.getItem(introSessionKey) === 'true';
+      } catch (e) {}
+      if (prefersReduced) {
+        overlay.classList.add('is-hidden');
+        return;
+      }
+      if (introAlreadyPlayed) overlay.classList.add('is-hidden');
+
+      const BG_RGB = [244, 244, 241];
+      const INK_RGB = [17, 19, 21];
+      let rafId = null;
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function mixColor(c1, c2, t) {
+        return `rgb(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))})`;
+      }
+
+      function renderFrame(p, endImgRect, endNavRect) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        const startImgW = vw;
+        const startImgH = vh - 18;
+        const imgT = easeInOutCubic(clamp((p - 0.42) / 0.46, 0, 1));
+
+        introMedia.style.left = `${lerp(0, endImgRect.left, imgT)}px`;
+        introMedia.style.top = `${lerp(0, endImgRect.top, imgT)}px`;
+        introMedia.style.width = `${lerp(startImgW, endImgRect.width, imgT)}px`;
+        introMedia.style.height = `${lerp(startImgH, endImgRect.height, imgT)}px`;
+        introMedia.style.setProperty('--vignette-opacity', (1 - imgT).toFixed(3));
+
+        const natW = introWord.offsetWidth || 600;
+        const natH = introWord.offsetHeight || 152;
+
+        // Stretch wordmark to match full width of hero image; start ~50% lower (22% peeking up)
+        const startScaleX = (vw * 0.995) / natW;
+        const startScaleY = startScaleX * 1.12;
+        const startWordX = (vw - natW * startScaleX) * 0.5;
+        const startWordY = startImgH - (natH * startScaleY) * 0.22;
+
+        const midScaleX = startScaleX * 0.90;
+        const midScaleY = startScaleY * 0.90;
+        const midWordX = (vw - natW * midScaleX) * 0.5;
+        const midWordY = startImgH * 0.46 - (natH * midScaleY) * 0.5;
+
+        const endScaleX = endNavRect.width / natW;
+        const endScaleY = endNavRect.height / natH;
+        const endWordX = endNavRect.left;
+        const endWordY = endNavRect.top;
+
+        let curX, curY, curSX, curSY;
+        if (p <= 0.42) {
+          const t1 = easeOutCubic(p / 0.42);
+          curX = lerp(startWordX, midWordX, t1);
+          curY = lerp(startWordY, midWordY, t1);
+          curSX = lerp(startScaleX, midScaleX, t1);
+          curSY = lerp(startScaleY, midScaleY, t1);
+        } else {
+          const t2 = easeInOutCubic(clamp((p - 0.42) / 0.58, 0, 1));
+          curX = lerp(midWordX, endWordX, t2);
+          curY = lerp(midWordY, endWordY, t2);
+          curSX = lerp(midScaleX, endScaleX, t2);
+          curSY = lerp(midScaleY, endScaleY, t2);
+        }
+
+        introWord.style.left = `${curX}px`;
+        introWord.style.top = `${curY}px`;
+        introWord.style.transform = `scale(${curSX}, ${curSY})`;
+
+        const colorT = easeInOutCubic(clamp((p - 0.52) / 0.34, 0, 1));
+        introWord.style.color = mixColor(BG_RGB, INK_RGB, colorT);
+
+        if (p >= 0.50) {
+          document.body.classList.add('intro-revealing');
+        }
+      }
+
+      function playIntro() {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.scrollTo(0, 0);
+        document.body.classList.remove('intro-revealing');
+        document.body.classList.add('intro-active');
+        overlay.classList.remove('is-hidden');
+
+        // Measure exact settled target rects while layout is in place
+        const endImgRect = heroTarget.getBoundingClientRect();
+        const endNavRect = navTarget.getBoundingClientRect();
+
+        renderFrame(0, endImgRect, endNavRect);
+
+        let startTs = null;
+        const duration = 3100;
+
+        setTimeout(() => {
+          function step(ts) {
+            if (startTs === null) startTs = ts;
+            const p = clamp((ts - startTs) / duration, 0, 1);
+            renderFrame(p, endImgRect, endNavRect);
+            if (p < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              document.body.classList.remove('intro-active', 'intro-revealing');
+              overlay.classList.add('is-hidden');
+            }
+          }
+          rafId = requestAnimationFrame(step);
+        }, 350);
+      }
+
+      function startInitialIntro() {
+        try {
+          sessionStorage.setItem(introSessionKey, 'true');
+        } catch (e) {}
+        playIntro();
+      }
+
+      if (replayBtn) {
+        replayBtn.addEventListener('click', playIntro);
+      }
+
+      if (!introAlreadyPlayed) {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(startInitialIntro);
+        } else {
+          startInitialIntro();
+        }
+      }
+    })();
   </script>
 </body>
 </html>
